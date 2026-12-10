@@ -246,6 +246,26 @@
     .banner b { color: #fff; }
 
     [hidden] { display: none !important; }
+
+    /* ═══ VIEW TABS + STOCKS ═══ */
+    .views { display: flex; gap: 4px; flex-shrink: 0; }
+    .ticker { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+    .vtab {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      font-family: var(--mono); font-size: 10px; letter-spacing: 2px; padding: 7px 12px;
+      border-radius: 4px; cursor: pointer; white-space: nowrap;
+    }
+    .vtab:hover { color: var(--text); border-color: var(--border2); }
+    .vtab.active { color: #fff; border-color: var(--purple); background: rgba(124,77,255,0.15); }
+    .vtab:focus-visible { outline: 1px solid var(--purple); outline-offset: 2px; }
+    .stocks { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--bg); }
+    .stocks iframe { flex: 1; width: 100%; min-height: 0; border: 0; display: block; background: var(--bg); }
+    .stocksnote {
+      margin: 24px auto; max-width: 560px; padding: 16px 18px; font-size: 12px; line-height: 1.6;
+      color: var(--muted); border: 1px solid var(--border2); border-radius: 6px; background: var(--panel);
+    }
+    .stocksnote b { display: block; color: var(--gold); font-weight: 400; letter-spacing: 1.5px; margin-bottom: 6px; }
+    body.v-stocks #setupBanner { display: none !important; }
     .brainnote { font-size: 10.5px; color: var(--gold); letter-spacing: 0.5px; line-height: 1.5; margin: -4px 0 10px; }
     .loop.arm .lt { color: var(--green); }
     .loop.arm .box { border-color: var(--green); background: rgba(55,232,163,0.25); }
@@ -306,6 +326,12 @@
       .clock { margin-left: auto; }
       .clock .t { font-size: 15px; }
       .clock .t small, .clock .d { display: none; }
+      /* tabs get their own full-width row on phones */
+      .top { flex-wrap: wrap; row-gap: 8px; }
+      .views { order: 10; width: 100%; }
+      .vtab { flex: 1; padding: 9px 6px; }
+      /* the stock terminal fills the screen under the header */
+      body.v-stocks { height: 100dvh; overflow: hidden; }
     }
   </style>
 </head>
@@ -314,6 +340,10 @@
   <claude-header class="top">
     <a class="back" id="backLink" href="../index.html" title="Home">‹</a>
     <div class="wordmark">J.A.R.V.I.S.<small>PERSONAL COMMAND CENTER · CHIEF OF STAFF</small></div>
+    <nav class="views" role="tablist" aria-label="JARVIS views">
+      <button class="vtab active" role="tab" aria-selected="true" data-view="command" id="vtCommand">◆ COMMAND</button>
+      <button class="vtab" role="tab" aria-selected="false" data-view="stocks" id="vtStocks">▲ STOCKS</button>
+    </nav>
     <div class="ticker" id="ticker"></div>
     <div class="clock">
       <div class="t" id="clockT">--:--<small>:--</small></div>
@@ -382,6 +412,14 @@
       </div>
     </aside>
   </main>
+
+  <!-- ═══ STOCKS: the Marrow terminal, embedded (loaded on first open) ═══ -->
+  <section class="stocks" id="stocksView" role="tabpanel" aria-label="Stocks" hidden>
+    <div class="stocksnote" id="stocksNote" hidden>
+      <b>STOCKS RUN IN THE MY APPS COPY OF JARVIS.</b>
+      The stock terminal (Marrow) pulls live quotes from Finnhub, and pages hosted inside Claude can't reach outside sites or embed other apps. Open JARVIS from My Apps and the STOCKS tab opens Marrow right here.
+    </div>
+  </section>
 
   <!-- SETTINGS SHEET -->
   <div class="overlay" id="settingsOverlay">
@@ -633,8 +671,7 @@ function refreshStatus(){
     '<span>LINK · <b class="'+link[1]+'">'+link[0]+'</b></span>' +
     '<span>MODEL · <b>'+esc(model)+'</b></span>' +
     '<span>SCOUT · <b class="'+scout[1]+'">'+scout[0]+'</b></span>' +
-    '<span>BRAIN · <b class="'+(vault.status==='offline'?'bad':'')+'">'+brainTxt+'</b></span>' +
-    '<span>VOICE · <b class="'+(state.tts?'ok':'')+'">'+(state.tts?'ON':'OFF')+'</b></span>';
+    '<span>BRAIN · <b class="'+(vault.status==='offline'?'bad':'')+'">'+brainTxt+'</b></span>';
   $('#deckState').textContent = state.busy ? 'RUNNING' : 'IDLE';
 
   // banner: only when JARVIS cannot think
@@ -1302,7 +1339,7 @@ function orbBusy(on){ busySpeed = on ? 1 : 0; }
 let curSpeed = 0;
 function drawOrb(){
   const W = canvas.width, H = canvas.height;
-  if(!W || !H){ requestAnimationFrame(drawOrb); return; }
+  if(!W || !H || view === 'stocks'){ requestAnimationFrame(drawOrb); return; }
   g.clearRect(0,0,W,H);
   curSpeed += ((busySpeed?0.02:0.004) - curSpeed) * 0.05;
   angle += curSpeed;
@@ -1702,6 +1739,45 @@ $('#importFile').addEventListener('change', e => {
 
 [settingsOverlay, brainOverlay, starOverlay].forEach(o => o.addEventListener('click', e => { if(e.target===o) o.classList.remove('show'); }));
 
+/* ── VIEWS: COMMAND ↔ STOCKS ── */
+// STOCKS embeds the Marrow terminal from My Apps. It loads on first open and stays
+// loaded, so switching tabs keeps its place. #stocks in the URL opens straight to it.
+let view = 'command';
+const MARROW_SRC = '../marrow/index.html';
+function setView(v){
+  view = v === 'stocks' ? 'stocks' : 'command';
+  const stocks = view === 'stocks';
+  document.body.classList.toggle('v-stocks', stocks);
+  $('#stocksView').hidden = !stocks;
+  $('.grid').hidden = stocks;
+  document.querySelectorAll('.vtab').forEach(b => {
+    const on = b.dataset.view === view;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  if(stocks) openMarrow(); else sizeOrb();
+  const want = stocks ? '#stocks' : '';
+  if(location.hash !== want){
+    try { history.replaceState(null, '', want || location.pathname + location.search); } catch {}
+  }
+}
+function openMarrow(){
+  if(engine.inClaude){ $('#stocksNote').hidden = false; return; }
+  const existing = $('#marrowFrame');
+  if(existing){
+    // returning to the tab: refresh quotes now instead of waiting for Marrow's 30 s timer
+    try { existing.contentWindow.refreshAll?.(); } catch {}
+    return;
+  }
+  const f = document.createElement('iframe');
+  f.id = 'marrowFrame';
+  f.title = 'Marrow stock terminal';
+  f.src = MARROW_SRC;
+  $('#stocksView').appendChild(f);
+}
+document.querySelectorAll('.vtab').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+window.addEventListener('hashchange', () => setView(location.hash === '#stocks' ? 'stocks' : 'command'));
+
 /* ── CLAUDE ENGINE ── */
 // Each capability lights up on its own as it resolves; null means this view can't run it.
 function bootClaude(){
@@ -1736,6 +1812,7 @@ renderHistory();
 renderAll();
 if(!state.history.length) greet();
 autoGrow();
+if(location.hash === '#stocks') setView('stocks');
 </script>
 </body>
 </html>
