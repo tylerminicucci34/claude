@@ -17,9 +17,10 @@ no account, and no data leaving your browser except to APIs you hold the keys fo
 
 ## Setup
 
-1. Open `index.html` (works from `file://` or any static host).
+1. Open JARVIS from My Apps and tap its **STOCKS** tab; Marrow runs there in full. (Opening
+   `marrow/index.html` directly still works too, from `file://` or any static host.)
 2. Tap **SET API KEY** and paste a free [Finnhub](https://finnhub.io/register) key (60 calls/min).
-   If you already saved one in Stock Analysis or Signal Scout, Marrow reuses it automatically.
+   A key saved earlier by the retired Stock Analysis or Signal Scout apps is reused automatically.
 3. The AI analyst works out of the box (built-in, answers from the loaded data). Optionally paste an
    [Anthropic](https://console.anthropic.com/) key to upgrade it to Claude — answers stream inside the
    same chat; nothing opens in new tabs.
