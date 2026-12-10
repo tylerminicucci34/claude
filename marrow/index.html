@@ -598,12 +598,16 @@ async function refreshMktNews() {
 }
 
 let dashTimer = null;
+// Embedded in JARVIS's STOCKS tab: true while that tab is hidden, so refreshes don't spend Finnhub calls.
+function offscreen() {
+  try { const f = window.frameElement; return !!f && f.offsetParent === null; } catch (e) { return false; }
+}
 function refreshAll() {
   refreshIndices(); refreshWatchlist(); refreshMktNews();
   if (tab === 'port') renderPortfolio();
   clearInterval(dashTimer);
   dashTimer = setInterval(() => {
-    if (document.hidden) return;
+    if (document.hidden || offscreen()) return;
     refreshIndices(); refreshWatchlist();
     if (tab === 'port') renderPortfolio();
   }, 30000);
