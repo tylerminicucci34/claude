@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#050508">
-  <title>J.A.R.V.I.S. — Command Center</title>
+  <title>JARVIS Command Center</title>
+  <meta name="claude:search" content="A dark sci-fi command-center chat app: a personal AI chief of staff you talk to by typing or voice. It shows a glowing particle core, a north-star metric, system vitals, one-tap command buttons and open-loop checklists. A built-in Second Brain files decisions, projects and people into a searchable, linked memory graph. Also known as a Jarvis HUD, personal assistant dashboard or AI command center.">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -244,6 +245,13 @@
     }
     .banner b { color: #fff; }
 
+    [hidden] { display: none !important; }
+    .brainnote { font-size: 10.5px; color: var(--gold); letter-spacing: 0.5px; line-height: 1.5; margin: -4px 0 10px; }
+    .loop.arm .lt { color: var(--green); }
+    .loop.arm .box { border-color: var(--green); background: rgba(55,232,163,0.25); }
+    .cbtn.send.stop { background: var(--red); border-color: var(--red); }
+    .banner .bbtn { margin-left: 8px; border: 1px solid rgba(255,210,87,0.5); background: transparent; color: var(--gold); font-family: var(--mono); font-size: 10px; letter-spacing: 1px; padding: 3px 8px; border-radius: 3px; cursor: pointer; }
+
     /* ═══ BRAIN VAULT ═══ */
     .btoolbar { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
     .btoolbar input[type=text] {
@@ -303,8 +311,8 @@
 </head>
 <body>
   <!-- ═══ TOP BAR ═══ -->
-  <header class="top">
-    <a class="back" href="../index.html" title="Home">‹</a>
+  <claude-header class="top">
+    <a class="back" id="backLink" href="../index.html" title="Home">‹</a>
     <div class="wordmark">J.A.R.V.I.S.<small>PERSONAL COMMAND CENTER · CHIEF OF STAFF</small></div>
     <div class="ticker" id="ticker"></div>
     <div class="clock">
@@ -313,11 +321,9 @@
     </div>
     <button class="iconbtn" id="brainBtn" title="Second Brain">🧠</button>
     <button class="iconbtn" id="settingsBtn" title="Settings">⚙︎</button>
-  </header>
+  </claude-header>
 
-  <div id="setupBanner" class="banner" style="display:none">
-    <b>NO API KEY.</b> JARVIS needs an Anthropic API key to think. Tap ⚙︎ — the key is stored only on this device and calls the Claude API directly from your browser.
-  </div>
+  <div id="setupBanner" class="banner" style="display:none"></div>
 
   <!-- ═══ MAIN GRID ═══ -->
   <main class="grid">
@@ -364,7 +370,7 @@
         <div id="loops"></div>
       </div>
       <div class="panel">
-        <div class="ph">AUDIO I/O <span class="r">LOCAL WEB SPEECH</span></div>
+        <div class="ph">AUDIO I/O <span class="r" id="audioSrc">BROWSER SPEECH</span></div>
         <div class="io">
           <button id="ioMic">MIC INPUT</button>
           <button id="ioTts">SPEAK REPLIES</button>
@@ -381,12 +387,20 @@
   <div class="overlay" id="settingsOverlay">
     <div class="sheet">
       <h2>SETTINGS</h2>
-      <p class="hint">Your key is stored in this browser's local storage and never sent anywhere except directly to Anthropic. Get one at console.anthropic.com.</p>
-      <div class="field">
+      <p class="hint" id="settingsHint"></p>
+      <div class="field" id="tierField" hidden>
+        <label>THINKING POWER</label>
+        <select id="tierSelect">
+          <option value="quick">Quick — fastest replies</option>
+          <option value="default">Balanced — everyday default</option>
+          <option value="complex">Deep — hardest problems, slower</option>
+        </select>
+      </div>
+      <div class="field" id="keyField">
         <label>ANTHROPIC API KEY</label>
         <input type="password" id="keyInput" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
       </div>
-      <div class="field">
+      <div class="field" id="modelField">
         <label>MODEL</label>
         <select id="modelSelect">
           <option value="claude-opus-4-8">Opus 4.8 — most capable Opus</option>
@@ -399,11 +413,11 @@
         <div class="lbl">Speak replies<small>Read JARVIS aloud (voice channel)</small></div>
         <div class="toggle" id="ttsToggle"></div>
       </div>
-      <div class="row">
+      <div class="row" id="thinkRow">
         <div class="lbl">Extended thinking<small>Deeper stress-testing, a little slower (always on for Fable 5)</small></div>
         <div class="toggle" id="thinkToggle"></div>
       </div>
-      <div class="row">
+      <div class="row" id="searchRow">
         <div class="lbl">Live web search<small>Lets SCOUT pull current facts &amp; cite sources</small></div>
         <div class="toggle" id="searchToggle"></div>
       </div>
@@ -443,6 +457,7 @@
         <div id="gdetail"></div>
       </div>
       <div class="braincount" id="brainCount"></div>
+      <div class="brainnote" id="brainNote" hidden></div>
       <div id="brainList"></div>
       <div class="btnrow">
         <button class="fullbtn ghost" id="closeBrain">CLOSE</button>
@@ -451,15 +466,46 @@
     </div>
   </div>
 
+  <!-- NORTH STAR SHEET -->
+  <div class="overlay" id="starOverlay">
+    <form class="sheet" id="starForm">
+      <h2>NORTH STAR</h2>
+      <p class="hint">The one number this command center is pointed at. It sits under the core.</p>
+      <div class="field">
+        <label for="starLabelIn">METRIC NAME</label>
+        <input type="text" id="starLabelIn" placeholder="SUBS, MRR, BOOKINGS…" maxlength="16">
+      </div>
+      <div class="field">
+        <label for="starValIn">CURRENT VALUE</label>
+        <input type="text" id="starValIn" inputmode="decimal" placeholder="135000">
+      </div>
+      <div class="field">
+        <label for="starTargetIn">TARGET (OPTIONAL)</label>
+        <input type="text" id="starTargetIn" inputmode="decimal" placeholder="250000">
+      </div>
+      <div class="btnrow">
+        <button type="button" class="fullbtn ghost" id="closeStar">CLOSE</button>
+        <button type="button" class="fullbtn warn" id="clearStar">CLEAR</button>
+        <button type="submit" class="fullbtn primary">SAVE</button>
+      </div>
+    </form>
+  </div>
+
 <script>
 /* ═══════════════════════════════════════════════════════════
-   J.A.R.V.I.S. — personal AI command center (browser client)
-   Self-contained. Calls the Claude Messages API directly.
+   J.A.R.V.I.S. — personal AI command center
+   Two engines, picked at load:
+   - Inside Claude (published artifact): answers come from the viewer's
+     own Claude account via the `sample` capability — no API key. Voice
+     uses `dictation` + `tts`; the Brain syncs to private `db` storage.
+   - Anywhere else (GitHub Pages, a local file): the viewer's own
+     Anthropic API key, called directly, with live web search.
 ═══════════════════════════════════════════════════════════ */
 
 const LS = {
   key:    'jarvis.apikey',
   model:  'jarvis.model',
+  tier:   'jarvis.tier',
   tts:    'jarvis.tts',
   think:  'jarvis.think',
   search: 'jarvis.search',
@@ -471,12 +517,19 @@ const LS = {
 
 const API_URL = 'https://api.anthropic.com/v1/messages';
 
+// Browser storage can throw or come back empty (private windows, sandboxed views).
+function lsGet(k){ try { return localStorage.getItem(k); } catch { return null; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch {} }
+function load(k, def){ try { return JSON.parse(lsGet(k)) ?? def; } catch { return def; } }
+function save(k, v){ lsSet(k, JSON.stringify(v)); }
+
 const state = {
-  key:    localStorage.getItem(LS.key) || '',
-  model:  localStorage.getItem(LS.model) || 'claude-opus-4-8',
-  tts:    localStorage.getItem(LS.tts) === '1',
-  think:  localStorage.getItem(LS.think) === '1',
-  search: localStorage.getItem(LS.search) !== '0',   // default on
+  key:    lsGet(LS.key) || '',
+  model:  lsGet(LS.model) || 'claude-opus-4-8',
+  tier:   ['quick','default','complex'].includes(lsGet(LS.tier)) ? lsGet(LS.tier) : 'default',
+  tts:    lsGet(LS.tts) === '1',
+  think:  lsGet(LS.think) === '1',
+  search: lsGet(LS.search) !== '0',   // default on
   brain:  load(LS.brain, []),
   history: load(LS.chat, []),   // {role, content, spec?}
   wire:   load(LS.wire, []),    // [{title,url,ts}]
@@ -484,8 +537,18 @@ const state = {
   busy:   false
 };
 
-function load(k, def){ try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } }
-function save(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
+// Which brain JARVIS thinks with. `mode`: connecting | claude | api | offline.
+const engine = {
+  inClaude: !!(window.claude && typeof window.claude.use === 'function'),
+  mode: 'api',
+  sample: null, tts: null, dict: null, downloads: null,
+  sampleDenied: false, ttsOff: false, dictOff: false, speaking: false,
+  ctl: null
+};
+if(engine.inClaude) engine.mode = 'connecting';
+// Where the Brain lives: this device (localStorage), or the viewer's private db rows once connected.
+const vault = { col: null, status: 'local', unsynced: [] };
+function ready(){ return engine.mode === 'claude' || (engine.mode === 'api' && !!state.key); }
 
 /* ── THE JARVIS SYSTEM PROMPT ────────────────────────────── */
 const SYSTEM = `You are JARVIS, a personal AI chief of staff running as a background process on the operator's machine, reachable by voice and by a phone web UI. You serve one person. You are terse, fast, and autonomous. You do not pad, flatter, or ask permission for things you can just do. You address the operator as "boss" only if he uses it first; otherwise no name.
@@ -552,20 +615,56 @@ function tickClock(){
 setInterval(tickClock, 1000); tickClock();
 
 /* ── TICKER / STATUS ── */
+const TIER_NAME = { quick:'QUICK', default:'BALANCED', complex:'DEEP' };
 function refreshStatus(){
-  const ok = !!state.key;
-  const modelShort = state.model.replace('claude-','').replace(/-/g,' ').toUpperCase();
+  const ok = ready();
+  const m = engine.mode;
+  const link = m === 'claude' ? ['CLAUDE ACCOUNT','ok']
+             : m === 'connecting' ? ['CONNECTING','']
+             : m === 'offline' ? ['UNAVAILABLE','bad']
+             : ok ? ['API KEY','ok'] : ['NO KEY','bad'];
+  const model = m === 'api'
+    ? state.model.replace('claude-','').replace(/-/g,' ').toUpperCase()
+    : 'CLAUDE · ' + TIER_NAME[state.tier];
+  const scout = m === 'api' ? (state.search ? ['ARMED','ok'] : ['OFF','']) : ['NO WEB',''];
+  const brainTxt = vault.col ? ({ syncing:'SYNCING', synced:'SYNCED', offline:'NOT SYNCED' }[vault.status] || 'SYNCED') : 'THIS DEVICE';
   $('#ticker').innerHTML =
     '<span>◆ CORE · <b>'+(state.busy?'ACTIVE':'IDLE')+'</b></span>' +
-    '<span>LINK · <b class="'+(ok?'ok':'bad')+'">'+(ok?'ONLINE':'NO KEY')+'</b></span>' +
-    '<span>MODEL · <b>'+esc(modelShort)+'</b></span>' +
-    '<span>SCOUT · <b class="'+(state.search?'ok':'')+'">'+(state.search?'ARMED':'OFF')+'</b></span>' +
+    '<span>LINK · <b class="'+link[1]+'">'+link[0]+'</b></span>' +
+    '<span>MODEL · <b>'+esc(model)+'</b></span>' +
+    '<span>SCOUT · <b class="'+scout[1]+'">'+scout[0]+'</b></span>' +
+    '<span>BRAIN · <b class="'+(vault.status==='offline'?'bad':'')+'">'+brainTxt+'</b></span>' +
     '<span>VOICE · <b class="'+(state.tts?'ok':'')+'">'+(state.tts?'ON':'OFF')+'</b></span>';
   $('#deckState').textContent = state.busy ? 'RUNNING' : 'IDLE';
-  banner.style.display = ok ? 'none' : 'block';
-  sendBtn.disabled = !ok || state.busy || !inputEl.value.trim();
+
+  // banner: only when JARVIS cannot think
+  if(m === 'api' && !state.key){
+    banner.innerHTML = '<b>NO API KEY.</b> Outside Claude, JARVIS runs on your own Anthropic API key. Tap ⚙︎ to add one — it stays on this device. Or open JARVIS inside Claude, where it needs no key at all.';
+    banner.style.display = 'block';
+  } else if(m === 'offline'){
+    banner.innerHTML = engine.sampleDenied
+      ? '<b>CLAUDE ACCESS DECLINED.</b> JARVIS answers through your Claude account. To turn it back on, allow Claude in this artifact\'s Permissions menu, then reload.'
+      : '<b>CLAUDE NOT REACHABLE HERE.</b> JARVIS answers through your Claude account. Open this artifact inside the Claude app or claude.ai to talk to it.';
+    banner.style.display = 'block';
+  } else {
+    banner.style.display = 'none';
+  }
+
+  // send doubles as Stop while JARVIS is working
+  sendBtn.classList.toggle('stop', state.busy);
+  sendBtn.textContent = state.busy ? '■' : '↑';
+  sendBtn.title = state.busy ? 'Stop' : 'Send';
+  sendBtn.disabled = state.busy ? false : (!ok || !inputEl.value.trim());
   document.querySelectorAll('.cmd').forEach(b => b.disabled = !ok || state.busy);
+
+  // audio controls
+  const mic = micMode();
+  micBtn.hidden = !mic;
+  $('#ioMic').disabled = !mic;
+  $('#ioMic').textContent = mic ? 'MIC INPUT' : 'MIC N/A';
+  $('#audioSrc').textContent = (engine.dict || engine.tts) ? 'CLAUDE VOICE' : engine.inClaude ? 'TEXT ONLY' : 'BROWSER SPEECH';
   $('#ioTts').classList.toggle('on', state.tts);
+  $('#ioTts').textContent = engine.speaking ? '■ STOP VOICE' : 'SPEAK REPLIES';
 }
 
 /* ── VITALS / CAPTURES / DIRECTIVE ── */
@@ -603,11 +702,15 @@ function renderLoops(){
       '<div class="lt">'+esc(m.title)+'</div>'+
       (m.body ? '<div class="lb">'+esc(m.body)+'</div>' : '')+'</div></div>';
   }).join('') : '<div class="empty">NO OPEN LOOPS — CLEAR DECK</div>';
+  // two taps to close: the first arms it, the second (within 4 s) removes it
   $('#loops').querySelectorAll('.loop').forEach(el => el.addEventListener('click', () => {
     const m = state.brain[+el.dataset.i];
-    if(m && confirm('Close loop: "'+m.title+'"?')){
-      state.brain.splice(+el.dataset.i, 1); save(LS.brain, state.brain); renderAll();
-    }
+    if(!m) return;
+    if(el.classList.contains('arm')){ removeEntries([m]); return; }
+    el.classList.add('arm');
+    const lb = el.querySelector('.lb') || el.querySelector('div').appendChild(Object.assign(document.createElement('div'), { className:'lb' }));
+    lb.textContent = 'TAP AGAIN TO CLOSE';
+    setTimeout(() => { if(el.isConnected) renderLoops(); }, 4000);
   }));
 }
 
@@ -638,15 +741,26 @@ function renderStar(){
     ? 'TARGET <b>'+Number(s.target).toLocaleString()+'</b> · '+Math.round(s.value/s.target*100)+'% THERE'
     : 'TAP TO UPDATE';
 }
+const starOverlay = $('#starOverlay');
+const num = v => Number(String(v).replace(/[^\d.]/g,'')) || 0;
 $('#star').addEventListener('click', () => {
-  const label = prompt('North-star metric label (e.g. SUBS, MRR, USERS):', state.star?.label || 'SUBS');
-  if(label === null) return;
-  const value = prompt('Current value (number):', state.star?.value ?? '0');
-  if(value === null) return;
-  const target = prompt('Target (number, blank for none):', state.star?.target ?? '');
-  state.star = { label: label.trim()||'METRIC', value: Number(String(value).replace(/[^\d.]/g,''))||0, target: Number(String(target).replace(/[^\d.]/g,''))||0 };
-  save(LS.star, state.star); renderStar();
+  $('#starLabelIn').value = state.star?.label || '';
+  $('#starValIn').value = state.star ? String(state.star.value) : '';
+  $('#starTargetIn').value = state.star?.target ? String(state.star.target) : '';
+  starOverlay.classList.add('show');
+  $('#starLabelIn').focus();
 });
+$('#starForm').addEventListener('submit', e => {
+  e.preventDefault();
+  state.star = { label: $('#starLabelIn').value.trim() || 'METRIC', value: num($('#starValIn').value), target: num($('#starTargetIn').value) };
+  save(LS.star, state.star); renderStar();
+  starOverlay.classList.remove('show');
+});
+$('#clearStar').addEventListener('click', () => {
+  state.star = null; save(LS.star, null); renderStar();
+  starOverlay.classList.remove('show');
+});
+$('#closeStar').addEventListener('click', () => starOverlay.classList.remove('show'));
 
 /* ── COMMAND DECK ── */
 const COMMANDS = [
@@ -742,18 +856,76 @@ function parseWrite(block){
   const tagArr = tags ? tags.replace(/[\[\]]/g,'').split(',').map(s=>s.trim()).filter(Boolean) : [];
   return { type, title: title || '(untitled)', body, tags: tagArr, ts: Date.now() };
 }
+/* ── BRAIN STORAGE ── */
+// One row per entry, keyed by type + title, so re-filing the same thing updates it in place.
+function entryId(m){
+  return ('e-' + m.type + '-' + m.title).toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/-+/g, '-').slice(0, 180);
+}
+function cleanEntry(m){
+  return { type: String(m.type), title: String(m.title), body: String(m.body || ''), tags: Array.isArray(m.tags) ? m.tags.map(String) : [], ts: Number(m.ts) || Date.now() };
+}
+const dbChains = new Map(); // one write at a time per row
+function dbWrite(id, fn){
+  const p = (dbChains.get(id) || Promise.resolve()).then(fn, fn);
+  dbChains.set(id, p.catch(() => {}));
+  return p;
+}
+function persistBrain(changed, removed){
+  if(!vault.col){
+    save(LS.brain, state.brain);
+    if(engine.inClaude) vault.unsynced.push(...changed);
+    return;
+  }
+  for(const w of changed){
+    const id = entryId(w), body = cleanEntry(w);
+    dbWrite(id, () => vault.col.doc(id).set(body)).catch(e => brainNote('Could not save "' + w.title + '" (' + (e && e.code || 'error') + ').'));
+  }
+  for(const m of removed){
+    const id = entryId(m);
+    dbWrite(id, () => vault.col.doc(id).delete()).catch(e => brainNote('Could not remove "' + m.title + '" (' + (e && e.code || 'error') + ').'));
+  }
+}
 function commitWrites(writes){
   for(const w of writes){
     const i = state.brain.findIndex(b => b.type===w.type && b.title.toLowerCase()===w.title.toLowerCase());
     if(i >= 0) state.brain[i] = w; else state.brain.push(w);
   }
-  save(LS.brain, state.brain);
+  persistBrain(writes, []);
+}
+function removeEntries(list){
+  state.brain = state.brain.filter(m => !list.includes(m));
+  persistBrain([], list);
+  renderAll();
+  if(brainOverlay.classList.contains('show')){ renderBrain(); if(brainView === 'graph') buildGraph(); }
+}
+function brainNote(msg){
+  const n = $('#brainNote');
+  n.textContent = msg; n.hidden = !msg;
+}
+function connectVault(db, uid){
+  let col;
+  try { col = db.doc('data/users/' + uid + '/jarvis').collection('brain'); } catch { return; }
+  vault.col = col; vault.status = 'syncing'; refreshStatus();
+  // anything filed before the connection came up goes up now
+  const early = vault.unsynced.splice(0);
+  if(early.length) persistBrain(early, []);
+  const timer = setTimeout(() => { if(vault.status === 'syncing'){ vault.status = 'offline'; refreshStatus(); } }, 10000);
+  col.onSnapshot(snap => {
+    state.brain = snap.docs.map(d => d.data()).filter(Boolean).map(cleanEntry);
+    if(!snap.metadata.fromCache){ clearTimeout(timer); vault.status = 'synced'; }
+    renderAll();
+    if(brainOverlay.classList.contains('show')){ renderBrain(); if(brainView === 'graph') buildGraph(); }
+  }, err => {
+    clearTimeout(timer); vault.status = 'offline';
+    brainNote('Brain sync stopped (' + (err && err.code || 'error') + '). New entries stay on this device until you reload.');
+    vault.col = null; refreshStatus();
+  });
 }
 
 /* ── SEND / STREAM ── */
 async function send(){
   const text = inputEl.value.trim();
-  if(!text || state.busy || !state.key) return;
+  if(!text || state.busy || !ready()) return;
   inputEl.value = ''; autoGrow();
   addLine('user', text);
   state.history.push({ role:'user', content:text });
@@ -761,21 +933,29 @@ async function send(){
 
   state.busy = true; orbBusy(true); refreshStatus(); renderVitals();
   const node = addLine('jarvis', '', 'JARVIS');
-  node.txt.innerHTML = '<span class="typing"><span></span><span></span><span></span></span>';
+  node.txt.innerHTML = '<div class="srch">◆ THINKING…</div><span class="typing"><span></span><span></span><span></span></span>';
 
+  const live = engine.mode === 'claude';
   const channel = state.tts ? 'voice' : 'screen';
-  const scoutNote = state.search
-    ? '[Web search: ENABLED — you have a live web_search tool. Use it for anything time-sensitive, factual, or that you are not certain of, then cite what you used. Never claim you lack web access.]'
-    : '[Web search: DISABLED — you have no live web access this session; flag staleness and name what you would verify rather than guessing.]';
-  const sys = SYSTEM + '\n\n[Active channel: ' + channel + '. ' +
+  const scoutNote = live
+    ? '[Web search: UNAVAILABLE — you cannot browse in this session. For anything time-sensitive, give what you know, say it may be out of date, and name what the operator should verify.]'
+    : state.search
+      ? '[Web search: ENABLED — you have a live web_search tool. Use it for anything time-sensitive, factual, or that you are not certain of, then cite what you used. Never claim you lack web access.]'
+      : '[Web search: DISABLED — you have no live web access this session; flag staleness and name what you would verify rather than guessing.]';
+  const sys = SYSTEM + '\n\n[Today: ' + new Date().toDateString() + '. Active channel: ' + channel + '. ' +
     (channel==='voice' ? 'Keep reply to 1–3 spoken sentences.' : 'Full detail allowed.') + ']\n' +
     scoutNote + '\n\n' + memoryContext();
 
+  // recent turns only, and the list must open on a user turn
   const msgs = state.history.slice(-24).map(m => ({ role: m.role, content: m.content }));
+  while(msgs.length && msgs[0].role !== 'user') msgs.shift();
 
+  engine.ctl = new AbortController();
+  const ctx = { text:'', sources:[], status:'', truncated:false };
   try {
-    const ctx = { text:'', sources:[], status:'' };
-    const { text: full, sources } = await converse(sys, msgs, node.txt, ctx);
+    const { text: full, sources } = live
+      ? await askClaude(sys, msgs, node.txt, ctx)
+      : await converse(sys, msgs, node.txt, ctx);
     const { text: clean, writes } = stripMemory(full);
     node.txt.innerHTML = fmt(clean || '…');
     if(sources.length){ node.txt.appendChild(sourcesEl(sources)); pushWire(sources); }
@@ -783,6 +963,7 @@ async function send(){
     let tagHTML = '◆ '+esc(spec);
     if(writes.length){ commitWrites(writes); tagHTML += '<span class="chip">🧠 +'+writes.length+' FILED</span>'; }
     if(sources.length){ tagHTML += '<span class="chip src">🔗 '+sources.length+'</span>'; }
+    if(ctx.truncated){ tagHTML += '<span class="chip">CUT SHORT — ASK FOR LESS</span>'; }
     node.tag.innerHTML = tagHTML;
 
     state.history.push({ role:'assistant', content: full, spec });
@@ -791,10 +972,54 @@ async function send(){
     renderAll();
     scrollDown();
   } catch(err){
-    node.txt.innerHTML = '<span style="color:var(--red)">⚠ '+ esc(err.message||'Request failed') +'</span>';
+    const stopped = err && (err.code === 'cancelled' || err.name === 'AbortError');
+    const partial = stripMemory((err && err.code !== 'refused' && err.text) || ctx.text || '').text;
+    node.txt.innerHTML = (partial ? fmt(partial) + '<br>' : '') +
+      '<span style="color:' + (stopped ? 'var(--muted)' : 'var(--red)') + '">' + (stopped ? '■ STOPPED' : '⚠ ' + esc(errorCopy(err))) + '</span>';
   } finally {
-    state.busy = false; orbBusy(false); refreshStatus();
+    engine.ctl = null;
+    state.busy = false; orbBusy(engine.speaking); refreshStatus();
   }
+}
+
+// Inside Claude: ask through the viewer's own Claude account. Claude keeps nothing
+// between calls, so the standing instructions + Brain ride along as the opening turn.
+async function askClaude(sys, msgs, txtEl, ctx){
+  const render = () => {
+    txtEl.innerHTML = fmt(stripMemory(ctx.text).text) + '<span class="typing" style="opacity:.5"><span></span></span>';
+    scrollDown();
+  };
+  const r = await engine.sample([{ role:'user', content: sys }, ...msgs], {
+    cache: false,
+    signal: engine.ctl.signal,
+    modelTier: state.tier,
+    onText: ({ text }) => { ctx.text = text; render(); }
+  });
+  ctx.text = r.text;
+  ctx.truncated = !!r.truncated;
+  return { text: r.text, sources: [] };
+}
+
+function errorCopy(e){
+  if(!e) return 'Request failed.';
+  switch(e.code){
+    case 'not_granted':
+      engine.sampleDenied = true; engine.mode = 'offline';
+      return 'Claude access was declined for this page.';
+    case 'sampling_disabled':
+    case 'capability_disabled':
+    case 'not_declared':
+      engine.mode = 'offline';
+      return 'Claude is not available for this account here.';
+    case 'rate_limited':
+      return e.reason === 'usage_limit' ? 'You have reached your Claude usage limit. Try again later.' : 'Too many requests at once. Wait a moment, then resend.';
+    case 'session_expired': return 'Your Claude session expired. Sign in again, then resend.';
+    case 'refused': return 'Claude declined that request. Rephrase it and try again.';
+    case 'empty_completion': return 'Claude came back empty. Try asking for less at a time.';
+    case 'prompt_too_large': return 'Too much context to send. Trim the Second Brain or start a fresh chat.';
+    case 'upstream_error': return 'Connection hiccup. Resend to try again.';
+  }
+  return e.message || 'Request failed.';
 }
 
 // Newer models get dynamic-filtering web search; older ones the basic variant.
@@ -826,6 +1051,7 @@ async function streamOnce(system, messages, txtEl, ctx){
   if(state.search) body.tools = [ webSearchTool(state.model) ];
 
   const res = await fetch(API_URL, {
+    signal: engine.ctl ? engine.ctl.signal : undefined,
     method: 'POST',
     headers: {
       'content-type': 'application/json',
@@ -952,21 +1178,47 @@ function inferSpec(t){
 
 /* ── VOICE OUT ── */
 function speak(text){
-  if(!('speechSynthesis' in window)) return;
+  const clean = String(text).replace(/```[\s\S]*?```/g,' code block ').replace(/[*`#>]/g,'').trim();
+  if(!clean) return;
+  // Inside Claude: Claude's own voice. A "no" from the viewer is final — never fall back to another voice.
+  if(engine.tts){
+    if(engine.ttsOff) return;
+    engine.tts.speak(clean.slice(0, 2000)).catch(e => {
+      if(e && (e.code === 'not_granted' || e.code === 'unavailable')){ engine.ttsOff = true; refreshStatus(); }
+    });
+    return;
+  }
+  if(engine.inClaude || !('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
-  const clean = String(text).replace(/```[\s\S]*?```/g,' code block ').replace(/[*`#>]/g,'');
   const u = new SpeechSynthesisUtterance(clean);
   u.rate = 1.05; u.pitch = 0.9;
-  u.onstart = () => orbBusy(true);
-  u.onend = () => { if(!state.busy) orbBusy(false); };
+  u.onstart = () => { engine.speaking = true; orbBusy(true); refreshStatus(); };
+  u.onend = u.onerror = () => { engine.speaking = false; if(!state.busy) orbBusy(false); refreshStatus(); };
   speechSynthesis.speak(u);
+}
+function stopSpeaking(){
+  if(engine.tts){ engine.tts.stop().catch(() => {}); return; }
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+}
+function wireTts(t){
+  t.onState(({ state: st }) => {
+    engine.speaking = st !== 'idle';
+    if(!state.busy) orbBusy(engine.speaking);
+    refreshStatus();
+  });
 }
 
 /* ── VOICE IN ── */
-let recog = null, listening = false;
+let recog = null, listening = false, dictBase = '';
+function micMode(){
+  if(engine.dict && !engine.dictOff) return 'claude';
+  if(!engine.inClaude && recog) return 'web';
+  return null;
+}
 function initMic(){
+  if(engine.inClaude) return; // the sandbox blocks the browser mic; Claude dictation takes over
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!SR){ micBtn.style.display = 'none'; $('#ioMic').disabled = true; $('#ioMic').textContent = 'MIC N/A'; return; }
+  if(!SR) return;
   recog = new SR();
   recog.continuous = false; recog.interimResults = true; recog.lang = 'en-US';
   recog.onresult = e => {
@@ -977,18 +1229,47 @@ function initMic(){
   recog.onend = () => { listening = false; micBtn.classList.remove('rec'); $('#ioMic').classList.remove('on'); };
   recog.onerror = () => { listening = false; micBtn.classList.remove('rec'); $('#ioMic').classList.remove('on'); };
 }
+function joinWords(base, words){
+  const w = String(words || '').trim();
+  return base ? (w ? base + ' ' + w : base) : w;
+}
+function wireDictation(d){
+  d.onPartial(({ text }) => { if(text){ inputEl.value = joinWords(dictBase, text); autoGrow(); refreshStatus(); } });
+  d.onFinal(({ text }) => { dictBase = joinWords(dictBase, text); inputEl.value = dictBase; autoGrow(); refreshStatus(); });
+  d.onState(({ state: st, reason }) => {
+    const on = st !== 'idle';
+    micBtn.classList.toggle('rec', on); $('#ioMic').classList.toggle('on', on);
+    if(st !== 'idle') return;
+    if(reason === 'not_granted' || reason === 'unavailable'){ engine.dictOff = true; refreshStatus(); return; }
+    // voice command: tap the mic to start, tap again (or the platform's Stop) to send
+    if((reason === 'stopped' || reason === 'viewer_stopped') && inputEl.value.trim() && !state.busy) send();
+  });
+}
 function toggleMic(){
-  if(!recog) return;
+  const mode = micMode();
+  if(mode === 'claude'){
+    const d = engine.dict;
+    if(d.active()){ d.stop().catch(() => {}); return; }
+    dictBase = inputEl.value.trim();
+    // must be called straight from the click, before anything else is awaited
+    d.start().catch(e => {
+      if(e && (e.code === 'not_granted' || e.code === 'unavailable')){ engine.dictOff = true; refreshStatus(); }
+    });
+    if(engine.speaking) stopSpeaking();
+    return;
+  }
+  if(mode !== 'web') return;
   if(listening){ recog.stop(); return; }
   try {
-    if('speechSynthesis' in window) speechSynthesis.cancel();
+    stopSpeaking();
     recog.start(); listening = true; micBtn.classList.add('rec'); $('#ioMic').classList.add('on');
   } catch {}
 }
 micBtn.addEventListener('click', toggleMic);
 $('#ioMic').addEventListener('click', toggleMic);
 $('#ioTts').addEventListener('click', () => {
-  state.tts = !state.tts; localStorage.setItem(LS.tts, state.tts?'1':'0'); refreshStatus();
+  if(engine.speaking){ stopSpeaking(); return; }
+  state.tts = !state.tts; lsSet(LS.tts, state.tts?'1':'0'); refreshStatus();
 });
 
 /* ── PARTICLE CORE ── */
@@ -1059,11 +1340,27 @@ inputEl.addEventListener('input', () => { autoGrow(); refreshStatus(); });
 inputEl.addEventListener('keydown', e => {
   if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); send(); }
 });
-sendBtn.addEventListener('click', send);
+sendBtn.addEventListener('click', () => {
+  if(state.busy){ engine.ctl?.abort(); return; }
+  send();
+});
 
 /* ── SETTINGS ── */
 const settingsOverlay = $('#settingsOverlay');
+function settingsForMode(){
+  const viaClaude = engine.inClaude;
+  $('#tierField').hidden = !viaClaude;
+  $('#keyField').hidden = viaClaude;
+  $('#modelField').hidden = viaClaude;
+  $('#thinkRow').hidden = viaClaude;
+  $('#searchRow').hidden = viaClaude;
+  $('#settingsHint').textContent = viaClaude
+    ? 'No API key needed: JARVIS answers through your own Claude account, and the first message asks you to allow that. Live web search is not available inside Claude.'
+    : 'Outside Claude, JARVIS runs on your own Anthropic API key. It is stored in this browser only and sent nowhere except directly to Anthropic. Get one at console.anthropic.com.';
+}
 $('#settingsBtn').addEventListener('click', () => {
+  settingsForMode();
+  $('#tierSelect').value = state.tier;
   $('#keyInput').value = state.key;
   $('#modelSelect').value = state.model;
   $('#ttsToggle').classList.toggle('on', state.tts);
@@ -1081,11 +1378,13 @@ $('#saveSettings').addEventListener('click', () => {
   state.tts = $('#ttsToggle').classList.contains('on');
   state.think = $('#thinkToggle').classList.contains('on');
   state.search = $('#searchToggle').classList.contains('on');
-  localStorage.setItem(LS.key, state.key);
-  localStorage.setItem(LS.model, state.model);
-  localStorage.setItem(LS.tts, state.tts ? '1':'0');
-  localStorage.setItem(LS.think, state.think ? '1':'0');
-  localStorage.setItem(LS.search, state.search ? '1':'0');
+  state.tier = $('#tierSelect').value;
+  lsSet(LS.key, state.key);
+  lsSet(LS.model, state.model);
+  lsSet(LS.tier, state.tier);
+  lsSet(LS.tts, state.tts ? '1':'0');
+  lsSet(LS.think, state.think ? '1':'0');
+  lsSet(LS.search, state.search ? '1':'0');
   settingsOverlay.classList.remove('show');
   refreshStatus();
 });
@@ -1098,10 +1397,18 @@ const VALID_TYPES = ['IDEA','PROJECT','DECISION','PERSON','RESOURCE','OPEN_LOOP'
 
 $('#brainBtn').addEventListener('click', () => { brainOverlay.classList.add('show'); setBrainView(brainView); renderBrain(); });
 $('#closeBrain').addEventListener('click', () => brainOverlay.classList.remove('show'));
-$('#wipeBrain').addEventListener('click', () => {
-  if(confirm('Erase the entire Second Brain? This cannot be undone.')){
-    state.brain = []; save(LS.brain, state.brain); renderBrain(); renderAll();
+// two taps to wipe: the first arms the button, the second (within 4 s) erases
+let wipeTimer = 0;
+$('#wipeBrain').addEventListener('click', e => {
+  const btn = e.currentTarget;
+  if(!wipeTimer){
+    btn.textContent = 'TAP AGAIN TO ERASE ALL';
+    wipeTimer = setTimeout(() => { wipeTimer = 0; btn.textContent = 'WIPE BRAIN'; }, 4000);
+    return;
   }
+  clearTimeout(wipeTimer); wipeTimer = 0; btn.textContent = 'WIPE BRAIN';
+  removeEntries(state.brain.slice());
+  brainNote('Brain wiped.');
 });
 $('#brainSearch').addEventListener('input', e => { brainQuery = e.target.value.toLowerCase(); renderBrain(); });
 $('#viewListBtn').addEventListener('click', () => setBrainView('list'));
@@ -1141,8 +1448,8 @@ function renderBrain(){
       '</div>';
   }).join('');
   list.querySelectorAll('.del').forEach(el => el.addEventListener('click', () => {
-    state.brain.splice(+el.dataset.i, 1); save(LS.brain, state.brain); renderBrain(); renderAll();
-    if(brainView==='graph'){ buildGraph(); }
+    const m = state.brain[+el.dataset.i];
+    if(m) removeEntries([m]);
   }));
 }
 
@@ -1311,8 +1618,7 @@ $('#capSave').addEventListener('click', () => {
 
 /* ── export / import (plain markdown — obsidian-friendly) ── */
 function brainToMarkdown(){
-  const d = new Date().toISOString().slice(0,10);
-  let md = '# SECOND BRAIN — exported '+d+'\n\n';
+  let md = '# SECOND BRAIN — exported '+localDate()+'\n\n';
   for(const m of state.brain){
     md += '## '+m.title+'\n';
     md += 'type: '+m.type+'\n';
@@ -1321,12 +1627,25 @@ function brainToMarkdown(){
   }
   return md;
 }
+function localDate(){
+  const d = new Date(), p = x => String(x).padStart(2,'0');
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate());
+}
 $('#exportBtn').addEventListener('click', () => {
-  if(!state.brain.length){ alert('Vault is empty — nothing to export.'); return; }
-  const blob = new Blob([brainToMarkdown()], { type:'text/markdown' });
+  if(!state.brain.length){ brainNote('The vault is empty, so there is nothing to export yet.'); return; }
+  const filename = 'jarvis-brain-' + localDate() + '.md';
+  const md = brainToMarkdown();
+  if(engine.downloads){
+    engine.downloads.save({ filename, data: md })
+      .then(() => brainNote('Exported ' + state.brain.length + ' entries to ' + filename + '.'))
+      .catch(() => brainNote('Export was not saved.'));
+    return;
+  }
+  if(engine.inClaude){ brainNote('Saving files is not available in this view.'); return; }
+  const blob = new Blob([md], { type:'text/markdown' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'jarvis-brain-'+new Date().toISOString().slice(0,10)+'.md';
+  a.download = filename;
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
 });
@@ -1370,21 +1689,43 @@ $('#importFile').addEventListener('change', e => {
       } else {
         entries = markdownToEntries(raw);
       }
-    } catch(err){ alert('Import failed: '+err.message); return; }
-    if(!entries.length){ alert('No entries found in that file.'); return; }
+    } catch(err){ brainNote('Import failed: ' + err.message); return; }
+    if(!entries.length){ brainNote('No entries found in that file.'); return; }
     commitWrites(entries);
     renderBrain(); renderAll();
     if(brainView==='graph') buildGraph();
-    alert('Imported '+entries.length+' entr'+(entries.length===1?'y':'ies')+' into the vault.');
+    brainNote('Imported '+entries.length+' entr'+(entries.length===1?'y':'ies')+' into the vault.');
   };
   rd.readAsText(file);
   e.target.value = '';
 });
 
-[settingsOverlay, brainOverlay].forEach(o => o.addEventListener('click', e => { if(e.target===o) o.classList.remove('show'); }));
+[settingsOverlay, brainOverlay, starOverlay].forEach(o => o.addEventListener('click', e => { if(e.target===o) o.classList.remove('show'); }));
+
+/* ── CLAUDE ENGINE ── */
+// Each capability lights up on its own as it resolves; null means this view can't run it.
+function bootClaude(){
+  if(!engine.inClaude) return;
+  $('#backLink').hidden = true;
+  const use = name => Promise.resolve().then(() => window.claude.use(name)).catch(() => null);
+  use('sample').then(s => {
+    engine.sample = s;
+    if(engine.mode === 'connecting') engine.mode = s ? 'claude' : 'offline';
+    refreshStatus();
+  });
+  use('tts').then(t => { if(t){ engine.tts = t; wireTts(t); } refreshStatus(); });
+  use('dictation').then(d => { if(d){ engine.dict = d; wireDictation(d); } refreshStatus(); });
+  use('downloads').then(d => { engine.downloads = d; });
+  Promise.all([use('db'), use('user')]).then(async ([db, u]) => {
+    if(!db || !u) return;
+    const id = await Promise.resolve().then(() => u.id()).catch(() => null);
+    if(id) connectVault(db, id);
+  });
+}
 
 /* ── GO ── */
 function renderAll(){ renderVitals(); renderLoops(); renderWire(); renderStar(); refreshStatus(); }
+bootClaude();
 initMic();
 initOrb();
 sizeOrb();
