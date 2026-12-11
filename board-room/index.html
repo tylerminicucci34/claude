@@ -426,7 +426,7 @@ const lsSet = (k,v) => { try { localStorage.setItem(k,v); } catch(e){} };
 const lsDel = k => { try { localStorage.removeItem(k); } catch(e){} };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const engine = { inClaude: false, sample: null, ctl: null };
+const engine = { inClaude: false, sample: null, downloads: null, ctl: null };
 try { engine.inClaude = !!(window.claude && typeof window.claude.use === 'function'); } catch(e){}
 
 let seats = (() => { try { const s = JSON.parse(lsGet(LS.seats) || 'null'); if (Array.isArray(s) && s.length >= 3) return s.filter(byId); } catch(e){} return DEFAULT_SEATS.slice(); })();
@@ -987,6 +987,11 @@ function toMarkdown(s){
 }
 const slug = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'board-room';
 function download(text, name){
+  if (engine.downloads) {
+    engine.downloads.save({ filename: name, data: text }).catch(e => { if (e && e.code !== 'cancelled' && e.code !== 'dismissed') copyText(text).then(ok => toast(ok ? 'Saving is blocked here, so it was copied instead.' : 'Save failed.')); });
+    return;
+  }
+  if (engine.inClaude) { copyText(text).then(ok => toast(ok ? 'Copied as Markdown.' : 'Save failed.')); return; }
   try {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([text], { type:'text/markdown' }));
@@ -1086,6 +1091,7 @@ const SAMPLE = {
 async function boot(){
   if (engine.inClaude) {
     $('#backLink').hidden = true;
+    Promise.resolve().then(() => window.claude.use('downloads')).then(d => { engine.downloads = d; }).catch(() => {});
     try { engine.sample = await Promise.resolve().then(() => window.claude.use('sample')); } catch(e){ engine.sample = null; }
   }
   refreshEngine();
