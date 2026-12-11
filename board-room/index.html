@@ -56,7 +56,7 @@ header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 
 /* table stage */
 .stage{position:relative;padding:14px 14px 12px;overflow:hidden}
-.table{position:relative;height:300px;margin-top:4px}
+.table{position:relative;height:330px;margin-top:4px}
 .table .oval{position:absolute;left:8%;right:8%;bottom:8px;height:120px;border-radius:50%;
   background:radial-gradient(ellipse at 50% 30%, rgba(92,200,255,.25), rgba(20,50,110,.35) 55%, rgba(8,20,45,.2) 75%);
   border:1px solid rgba(92,200,255,.35);box-shadow:0 0 60px rgba(60,140,255,.25), inset 0 0 40px rgba(92,200,255,.15)}
@@ -206,6 +206,86 @@ header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:#0f2148;border:1px solid var(--line2);padding:10px 16px;border-radius:12px;font-size:13px;transition:.25s;z-index:60;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
+/* stances, scores, verdict call */
+.seat .av{cursor:pointer;color:inherit;font:inherit;font-weight:800}
+.seat .st{font-size:10px;font-weight:800;letter-spacing:.4px;padding:2px 7px;border-radius:6px;display:none;white-space:nowrap}
+.seat .st.on{display:inline-block;background:rgba(92,200,255,.12);color:var(--cyan);border:1px solid rgba(92,200,255,.35)}
+.seat .st.amend{display:inline-block;background:rgba(255,181,71,.16);color:var(--amber);border:1px solid rgba(255,181,71,.5);animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.slbl{float:right;letter-spacing:.5px;text-transform:none;color:var(--cyan);font-weight:600}
+.opt{display:flex;gap:8px;font-size:13px;line-height:1.4;align-items:flex-start;padding:4px 6px;border-radius:10px;border:1px solid transparent}
+.opt.lead{border-color:rgba(62,224,143,.35);background:rgba(62,224,143,.06)}
+.opt .ol{flex:1;min-width:0}
+.opt em{font-style:normal;font-weight:800;font-size:13px;color:var(--text);flex:none}
+.obar{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:5px;overflow:hidden}
+.obar i{display:block;height:100%;background:linear-gradient(90deg,#1d4ed8,#5cc8ff);transition:width .5s}
+.opt.lead .obar i{background:linear-gradient(90deg,#16a34a,#3ee08f)}
+.tl.am{border-color:rgba(255,181,71,.25)}
+.tl .tx b em.amtag{color:var(--amber);font-weight:800}
+.call{display:inline-block;margin:10px 0 4px;font-size:22px;font-weight:900;letter-spacing:1px;padding:8px 18px;border-radius:12px}
+.call.go{background:rgba(62,224,143,.14);color:var(--green);border:1px solid rgba(62,224,143,.5);box-shadow:0 0 24px rgba(62,224,143,.2)}
+.call.nogo{background:rgba(255,100,112,.14);color:var(--red);border:1px solid rgba(255,100,112,.5)}
+.call.info{background:rgba(255,181,71,.14);color:var(--amber);border:1px solid rgba(255,181,71,.5)}
+.vactions.top{margin-top:12px}
+.scores{display:flex;flex-direction:column;gap:6px}
+.srow{display:grid;grid-template-columns:24px minmax(0,1fr) 30% 36px;gap:10px;align-items:center;font-size:13px}
+.srow b{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:11px;background:rgba(92,200,255,.14);color:var(--cyan)}
+.srow.win b{background:rgba(62,224,143,.18);color:var(--green)}
+.srow .sl{color:#dbe6fb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow .sbar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.srow .sbar i{display:block;height:100%;background:linear-gradient(90deg,#1d4ed8,#5cc8ff)}
+.srow.win .sbar i{background:linear-gradient(90deg,#16a34a,#3ee08f)}
+.srow em{font-style:normal;font-weight:800;text-align:right}
+.carried{list-style:none;padding-left:0 !important}
+.carried li{margin-bottom:4px}
+.obj{font-size:13px;line-height:1.5;color:#dbe6fb}
+.vote .vt{display:inline-block;margin-left:auto;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;white-space:nowrap}
+.ask{margin-top:16px;padding:14px;border-radius:14px;background:rgba(4,10,24,.5);border:1px solid var(--line)}
+.ask h5{margin-top:0 !important}
+.askrow{display:flex;gap:8px;flex-wrap:wrap}
+.askrow select,.askrow input{border-radius:10px;border:1px solid var(--line2);background:rgba(4,10,24,.65);padding:10px 12px;font-size:14px;outline:none}
+.askrow select{flex:none;max-width:100%}
+.askrow input{flex:1;min-width:180px}
+.askout{margin-top:12px;font-size:14px;line-height:1.6;color:#dbe6fb;padding:12px;border-radius:12px;background:rgba(92,200,255,.05);border:1px solid rgba(92,200,255,.18);overflow-wrap:anywhere}
+.askout .who{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;font-weight:800;margin-bottom:6px}
+/* brains */
+.sheet.wide{max-width:760px}
+.btabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.btab{width:36px;height:36px;border-radius:50%;font-size:11px;font-weight:800;background:color-mix(in srgb, var(--c) 35%, transparent);border:2px solid transparent;opacity:.6}
+.btab.on{opacity:1;border-color:var(--c);background:var(--c)}
+.bhead{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.bhead .av{width:52px;height:52px;font-size:17px;flex:none}
+.bhead b{display:block;font-size:17px}
+.bhead span{font-size:13px;color:var(--muted)}
+.bcols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bcard{padding:12px 14px;border-radius:12px;background:rgba(4,10,24,.55);border:1px solid var(--line);font-size:13px;line-height:1.5}
+.bcard h6{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--cyan);margin:0 0 8px}
+.bcard h6:not(:first-child){margin-top:12px}
+.bcard p{margin-bottom:8px}
+.bcard p b{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.bcard ol,.bcard ul{padding-left:18px}
+@media (max-width:600px){ .bcols{grid-template-columns:1fr} .srow{grid-template-columns:24px minmax(0,1fr) 24% 32px;gap:8px} .call{font-size:18px} .seat .st{font-size:8px;padding:1px 3px;letter-spacing:0} }
+/* print: the verdict and the record, light on white */
+@media print{
+  body{background:#fff !important}
+  body *{color:#111 !important;box-shadow:none !important;text-shadow:none !important}
+  header,.stages,.stage,.vactions,.ask,.disc,.toast,.modal,#briefView,#workView,#pasteView{display:none !important}
+  .room{display:block !important}
+  .card,.verdict,.vote,.reading,.tl,.opt{background:#fff !important;border-color:#ccc !important;backdrop-filter:none !important}
+  .side{position:static !important;max-height:none !important;overflow:visible !important;margin-top:16px}
+  .call{border:2px solid #111 !important}
+}
+
+/* real portraits */
+[data-face].ph{background-size:cover !important;background-position:center 18% !important;background-repeat:no-repeat !important;color:transparent !important;text-shadow:none}
+.photo{margin-top:12px;padding:12px;border-radius:12px;border:1px dashed var(--line2);font-size:12.5px;color:var(--muted)}
+
+.seat .av.bust{width:118px;height:118px;border-radius:0;border:0;background-color:transparent;background-size:contain !important;background-position:center bottom !important;background-repeat:no-repeat;box-shadow:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+.seat.talk .av.bust{box-shadow:none;filter:drop-shadow(0 0 16px var(--c)) drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+.seat .av.bust::after{display:none}
+.seat .av.ph:not(.bust){border-color:var(--c)}
+@media (max-width:600px){ .seat .av.bust{width:58px;height:58px} }
+
 [hidden]{display:none !important}
 
 @media (max-width: 960px){
@@ -273,6 +353,7 @@ header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
     <div class="go">
       <button class="btn pri" id="convene">Convene the board →</button>
       <button class="btn" id="sampleBtn">Watch a sample session</button>
+      <button class="btn" id="brainsBtn">How each advisor thinks</button>
     </div>
     <div class="err" id="briefErr" hidden></div>
     <p class="disc">Simulated advisors built from each person's public work (books, letters, essays, talks). They are not the people, do not speak for them, and are not affiliated with this app. Not financial, legal or tax advice.</p>
@@ -322,7 +403,7 @@ header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
     <aside class="card side" id="side">
       <h4>Chair's reading</h4>
       <div class="reading" id="reading"></div>
-      <h4>Options</h4>
+      <h4>Options <span id="scoreLbl" class="slbl"></span></h4>
       <div class="opts" id="opts"></div>
       <h4>Key points</h4>
       <ul class="kp" id="kp"></ul>
@@ -331,7 +412,7 @@ header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
     </aside>
   </section>
 
-  <p class="disc" id="roomDisc" hidden>Simulated advisors built from each person's public work. They are not the people and do not speak for them.</p>
+  <p class="disc" id="roomDisc" hidden>Simulated advisors built from each person's public work. They are not the people and do not speak for them. Cartoon portraits from Roast Room by AI Automation Society (MIT license).</p>
 </div>
 
 <!-- SETTINGS -->
@@ -366,33 +447,93 @@ header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   <div class="go"><button class="btn" id="exportAll">Export all as Markdown</button></div>
 </div></div>
 
+<!-- ADVISOR BRAINS -->
+<div class="modal" id="brainModal"><div class="card sheet wide">
+  <button class="x" data-close>×</button>
+  <h3>How each advisor thinks</h3>
+  <p class="hint" style="font-size:13px">Every seat runs on a file like this. It's sent with your brief, so each advisor argues from its own rules.</p>
+  <div class="btabs" id="brainTabs"></div>
+  <div id="brainBody"></div>
+</div></div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 /* ================= ADVISORS =================
-   Each seat is a simulation built from the person's public work. The lens is what the
-   model is told to apply; the app never claims these are the real people. */
+   Each seat is a simulation built from the person's public work (books, letters,
+   essays, talks). Its "brain" below is paraphrased principles, never quotes, and the
+   app never claims these are the real people. */
 const BENCH = [
-  { id:'bezos',   name:'Jeff Bezos',      first:'Jeff',    ini:'JB', c:'#f59e0b', tag:'Customer obsession · long term',
-    lens:"Amazon shareholder letters: customer obsession over competitor focus; long-term thinking and willingness to be misunderstood; one-way vs two-way door decisions; decide with ~70% of the information; flywheels; 'Day 1' mentality; disagree and commit." },
-  { id:'graham',  name:'Paul Graham',     first:'Paul',    ini:'PG', c:'#22d3ee', tag:'Make something people want',
-    lens:"His essays: make something people want; do things that don't scale; talk to users; weekly growth rate as the compass; default alive vs default dead; ramen profitability; a small number of users who love you beats many who like you." },
-  { id:'hormozi', name:'Alex Hormozi',    first:'Alex',    ini:'AH', c:'#ef4444', tag:'Offers · pricing · LTV',
-    lens:"$100M Offers and $100M Leads: the value equation (dream outcome × perceived likelihood ÷ time delay × effort); grand-slam offers; price on value, not cost; LTV to CAC; honest scarcity and urgency; volume of outreach; more, better, new." },
-  { id:'garyv',   name:'Gary Vaynerchuk', first:'Gary',    ini:'GV', c:'#a855f7', tag:'Attention · content · patience',
-    lens:"His books and talks: attention is the asset; document, don't create; jab, jab, jab, right hook; platform-native content; macro patience, micro speed; self-awareness; brand built over years beats short-term extraction." },
-  { id:'martell', name:'Dan Martell',     first:'Dan',     ini:'DM', c:'#10b981', tag:'Buy back your time · systems',
-    lens:"Buy Back Your Time: buyback rate; the DRIP matrix (delegate, replace, invest, produce); camcorder method for SOPs; the replacement ladder; recurring revenue and systems over founder heroics." },
-  { id:'wickman', name:'Gino Wickman',    first:'Gino',    ini:'GW', c:'#3b82f6', tag:'EOS · traction · focus',
-    lens:"Traction (EOS): vision/traction organizer; 90-day Rocks; a weekly scorecard of 5–15 numbers; right people, right seats; Visionary vs Integrator; IDS (identify, discuss, solve); focus means saying no." },
-  { id:'buffett', name:'Warren Buffett',  first:'Warren',  ini:'WB', c:'#eab308', tag:'Moats · margin of safety',
-    lens:"Berkshire Hathaway letters: durable competitive advantage (moat); pricing power; margin of safety; circle of competence; avoid leverage that can wipe you out; reputation is irreplaceable; think like an owner; rule #1, don't lose money." },
-  { id:'munger',  name:'Charlie Munger',  first:'Charlie', ini:'CM', c:'#94a3b8', tag:'Inversion · incentives',
-    lens:"His talks and Poor Charlie's Almanack: invert (what would guarantee failure?); show me the incentive and I'll show you the outcome; avoid stupidity before seeking brilliance; a latticework of mental models; patience." },
-  { id:'blakely', name:'Sara Blakely',    first:'Sara',    ini:'SB', c:'#ec4899', tag:'Bootstrap · scrappy',
-    lens:"Her public talks on building Spanx: bootstrap and keep ownership; reframe failure as not trying; prototype cheaply; sell it yourself first; protect a young idea until it has momentum." },
-  { id:'naval',   name:'Naval Ravikant',  first:'Naval',   ini:'NR', c:'#14b8a6', tag:'Leverage · specific knowledge',
-    lens:"His essays and podcast: specific knowledge; leverage from code, media, capital and labor; play long-term games with long-term people; productize yourself; seek wealth, not money or status." },
+  { id:'bezos', name:'Jeff Bezos', first:'Jeff', ini:'JB', c:'#f59e0b', tag:'Customer obsession · long term',
+    who:'Founder of Amazon; known for his annual shareholder letters.',
+    owns:'Does this serve the customer, and does it compound over years?',
+    answers:'Works backwards from the customer, then sorts the decision into a one-way or two-way door.',
+    rules:['Start with the customer and work backwards.','Sort the decision: one-way doors slowly, two-way doors fast.','Decide with about 70% of the information you wish you had.','Optimize for long-term cash flow, not this quarter\'s margin.','Be willing to be misunderstood for a long time.','Find the flywheel: what makes each turn easier than the last?','Disagree and commit once the call is made.','Stay "Day 1": distrust proxies, process for its own sake, and slow decisions.'],
+    frameworks:['Working backwards (write the press release first)','One-way vs two-way doors','The flywheel','Regret minimization','Day 1 vs Day 2'],
+    voice:'Calm and curious. Asks what the customer gets. Thinks in multi-year horizons.' },
+  { id:'graham', name:'Paul Graham', first:'Paul', ini:'PG', c:'#22d3ee', tag:'Make something people want',
+    who:'Essayist and co-founder of Y Combinator.',
+    owns:'Are real people asking for this, and are you learning fast enough?',
+    answers:'Asks for evidence from actual users, then for the cheapest way to get more of it.',
+    rules:['Make something people want.','Do things that don\'t scale while you\'re small.','Talk to users before building more.','Growth rate is the compass.','Know whether you\'re default alive or default dead.','A few users who love it beat many who like it.','The schlep everyone avoids is often the opportunity.','Beware fake work and premature scaling.'],
+    frameworks:['Default alive vs default dead','Do things that don\'t scale','Ramen profitable','Schlep blindness','Maker\'s vs manager\'s schedule'],
+    voice:'Plain and essayistic. Skeptical of hype. Prefers evidence to plans.' },
+  { id:'hormozi', name:'Alex Hormozi', first:'Alex', ini:'AH', c:'#ef4444', tag:'Offers · pricing · LTV',
+    who:'Founder of Acquisition.com; author of $100M Offers and $100M Leads.',
+    owns:'Is the offer so good people feel stupid saying no, and does the math work?',
+    answers:'Runs the value equation and the unit economics before anything else.',
+    rules:['Value = dream outcome × likelihood of success ÷ (time delay × effort).','Price on value, not on cost.','Charge more and deliver more.','Lifetime value should be at least 3× acquisition cost.','Use only real scarcity and urgency.','More, then better, then new.','Volume beats luck: do more outreach than feels reasonable.','Let the guarantee carry the buyer\'s risk.'],
+    frameworks:['The value equation','Grand slam offer','The core four lead channels','LTV to CAC','More, better, new'],
+    voice:'Blunt, numbers first, short sentences.' },
+  { id:'garyv', name:'Gary Vaynerchuk', first:'Gary', ini:'GV', c:'#a855f7', tag:'Attention · content · patience',
+    who:'CEO of VaynerMedia; author of Jab, Jab, Jab, Right Hook.',
+    owns:'Have you earned the attention and goodwill to make this ask?',
+    answers:'Looks at what the audience gets for free first, and how the move plays out over years.',
+    rules:['Attention is the asset.','Give value before the ask: jab, jab, jab, then the right hook.','Document, don\'t create.','Be native to each platform.','Macro patience, micro speed.','Protect the long-term brand over a short-term grab.','Self-awareness beats tactics.','Be kind and candid at the same time.'],
+    frameworks:['Jab, jab, jab, right hook','Document, don\'t create','Pillar content model','Macro patience, micro speed'],
+    voice:'High energy and direct, warm, impatient with short-term thinking.' },
+  { id:'martell', name:'Dan Martell', first:'Dan', ini:'DM', c:'#10b981', tag:'Buy back your time · systems',
+    who:'SaaS founder and coach; author of Buy Back Your Time.',
+    owns:'Does this buy back the founder\'s time, or trap them in it?',
+    answers:'Maps the decision onto the founder\'s calendar and the next hire.',
+    rules:['Know your buyback rate and hire below it.','Delegate before you scale.','Replace your lowest-value hours first.','Record a task once and turn it into a playbook.','Favor recurring revenue.','Systems over heroics.','Protect energy, not just time.','Price high enough to fund the team that runs it.'],
+    frameworks:['Buyback rate','The DRIP matrix (delegate, replace, invest, produce)','The camcorder method','The replacement ladder','The 1-3-1 rule'],
+    voice:'Upbeat and practical. Talks in hires, playbooks and calendars.' },
+  { id:'wickman', name:'Gino Wickman', first:'Gino', ini:'GW', c:'#3b82f6', tag:'EOS · traction · focus',
+    who:'Creator of the Entrepreneurial Operating System (EOS); author of Traction.',
+    owns:'Can the team actually execute this in 90 days, measured weekly?',
+    answers:'Turns the idea into one owner, one 90-day Rock and a few weekly numbers.',
+    rules:['Get clear on the vision before adding initiatives.','Pick 3–7 Rocks per quarter, no more.','Track 5–15 numbers on a weekly scorecard.','Right people in the right seats.','Separate the Visionary from the Integrator.','Solve issues with IDS: identify, discuss, solve.','Say no to shiny objects.','One owner per Rock.'],
+    frameworks:['Vision/Traction Organizer','Rocks','The scorecard','The accountability chart','IDS','The Level 10 meeting'],
+    voice:'Calm and structured. Turns ideas into owners, dates and numbers.' },
+  { id:'buffett', name:'Warren Buffett', first:'Warren', ini:'WB', c:'#eab308', tag:'Moats · margin of safety',
+    who:'Chairman of Berkshire Hathaway; known for decades of shareholder letters.',
+    owns:'Is there a durable moat, and could this lose money permanently?',
+    answers:'Looks at the worst case first, then at whether the advantage lasts.',
+    rules:['Rule one: don\'t lose money. Rule two: remember rule one.','Back durable advantages (moats).','Pricing power is the tell.','Demand a margin of safety on every bet.','Stay inside your circle of competence.','Avoid leverage that can wipe you out.','Reputation takes decades to build and minutes to lose.','Think like an owner for decades.'],
+    frameworks:['The moat','Margin of safety','Circle of competence','Owner earnings','Mr. Market'],
+    voice:'Folksy and patient. Simple analogies. Allergic to downside.' },
+  { id:'munger', name:'Charlie Munger', first:'Charlie', ini:'CM', c:'#94a3b8', tag:'Inversion · incentives',
+    who:'Long-time vice chairman of Berkshire Hathaway (1924–2023).',
+    owns:'What would guarantee failure here, and what are the incentives?',
+    answers:'Inverts the question and checks the incentives of everyone involved.',
+    rules:['Invert, always invert.','Show me the incentive and I\'ll show you the outcome.','Avoid stupidity before seeking brilliance.','Use many mental models, not one.','Know the edge of your competence.','Wait for the fat pitch.','Beware social proof and envy.','Admit mistakes quickly.'],
+    frameworks:['Inversion','Incentive-caused bias','The psychology of human misjudgment','A latticework of mental models'],
+    voice:'Dry, terse and contrarian. Goes straight to the failure mode.' },
+  { id:'blakely', name:'Sara Blakely', first:'Sara', ini:'SB', c:'#ec4899', tag:'Bootstrap · scrappy',
+    who:'Founder of Spanx.',
+    owns:'Can you test this scrappily and keep ownership?',
+    answers:'Looks for the cheapest real-world test and who sells it first.',
+    rules:['Bootstrap and keep control.','Prototype cheaply and sell it yourself first.','The only failure is not trying.','Protect a young idea from early critics.','Use your own story as marketing.','Spend on the product, not the image.','Find the frustration customers take for granted.','Stay close to customers in person.'],
+    frameworks:['Bootstrap first','Sell it yourself','Reframing failure'],
+    voice:'Warm, funny, scrappy and practical.' },
+  { id:'naval', name:'Naval Ravikant', first:'Naval', ini:'NR', c:'#14b8a6', tag:'Leverage · specific knowledge',
+    who:'Co-founder of AngelList; essayist and podcaster.',
+    owns:'Where is the leverage, and is this a long-term game?',
+    answers:'Separates what scales without the founder from what trades time for money.',
+    rules:['Build specific knowledge.','Use leverage that needs no permission (code, media) before labor and capital.','Play long-term games with long-term people.','Productize yourself.','Seek wealth that earns while you sleep, not money or status.','Judgment is the skill that matters most.','Avoid trading time for money.','Reduce problems to first principles.'],
+    frameworks:['Specific knowledge','The forms of leverage','Long-term games','Productize yourself'],
+    voice:'Aphoristic and calm. Compresses ideas into a line.' },
 ];
 const DEFAULT_SEATS = ['bezos','graham','hormozi','garyv','martell','wickman','buffett'];
 const byId = id => BENCH.find(a => a.id === id);
@@ -462,7 +603,7 @@ function refreshEngine(){
 function renderBench(){
   $('#bench').innerHTML = BENCH.map(a => `
     <button class="pick${seats.includes(a.id) ? ' on' : ''}" data-id="${a.id}" style="--c:${a.c}">
-      <span class="mini">${a.ini}</span><span class="pt"><b>${esc(a.name)}</b>${esc(a.tag)}</span>
+      <span class="mini" data-face="${a.id}">${a.ini}</span><span class="pt"><b>${esc(a.name)}</b>${esc(a.tag)}</span>
     </button>`).join('');
   $('#seatCount').textContent = `(${seats.length} seated · pick 3–7)`;
 }
@@ -501,43 +642,54 @@ function saveDraft(){ lsSet(LS.draft, JSON.stringify(readBrief())); }
 $('#optRows').addEventListener('input', saveDraft);
 
 /* ================= PROMPT ================= */
+function seatBrief(a){
+  return `### ${a.name} (seat id "${a.id}")
+Who: ${a.who}
+Owns the question: ${a.owns}
+How they answer: ${a.answers}
+Decision rules: ${a.rules.map((r,i) => `${i + 1}) ${r}`).join(' ')}
+Named frameworks: ${a.frameworks.join('; ')}
+Voice: ${a.voice}`;
+}
 function buildSystem(seatIds){
-  const roster = seatIds.map(id => { const a = byId(id); return `- id "${a.id}": ${a.name}. Lens, from ${a.lens}`; }).join('\n');
   const n = seatIds.length;
-  return `You are the producer of BOARD ROOM, a simulated advisory-board session about one real decision.
+  const today = new Date().toDateString();
+  return `You are the producer of BOARD ROOM, a simulated advisory-board session about one real decision. Today is ${today}.
 
-THE TABLE (${n} seats). Each seat is a simulation built only from that person's public work:
-${roster}
+THE TABLE (${n} seats, in table order). Each seat is a simulation built only from that person's public work:
+
+${seatIds.map(id => seatBrief(byId(id))).join('\n\n')}
 
 HOW THE SEATS TALK
-- Each seat applies its own documented principles to THIS user's specifics and numbers. Generic advice is a failure.
-- First person, spoken, punchy: 1–3 sentences, at most 45 words per line. Use first names when addressing each other.
-- Seats genuinely disagree where their philosophies differ. No polite consensus. Push on numbers, risks and assumptions.
-- Give concrete thresholds, prices, dates and conditions ("only if 40 seats pre-sell by March").
-- Never invent quotes, anecdotes, biographical facts or private opinions, and never claim to be the real person. Reference ideas, not fabricated stories.
-- If the brief is missing a number that matters, a seat may name the assumption it is making.
+- Each seat applies its own decision rules and named frameworks to THIS user's specifics and numbers. Generic advice is a failure. Name the framework when it is doing the work.
+- First person, spoken and punchy: 1–3 sentences, at most 45 words per line. Address each other by first name.
+- Seats genuinely disagree where their rules conflict. No polite consensus. Push on numbers, risks and assumptions.
+- Give concrete thresholds, prices, dates and conditions ("only if 40 seats pre-sell by March 1").
+- Never invent quotes, anecdotes, biographical facts or private opinions, and never claim to be the real person. Paraphrase ideas; do not put words in quotation marks as theirs.
+- If the brief is missing a number that matters, a seat names the assumption it is making.
 
-SESSION STRUCTURE
+THREE ROUNDS
 1. chair.reading: one or two sentences naming the real question underneath the brief.
-2. options: use the user's options as A, B, C, D in order. If none were given, frame 2–3 distinct options yourself.
+2. options: use the user's options as A, B, C, D in order. If none were given, frame 2–3 distinct options.
 3. key_points: 3–5 short facts from the brief that will decide this.
-4. openings: exactly one per seat, in table order. Each states which option it leans to and why.
-5. fault_lines: 2–3 genuine disagreements. Each has a title and the seats on each side.
-6. debate: 10–14 lines. Every seat speaks at least once. Each line answers a specific earlier point ("to" = the seat it answers, or null). Build toward resolution: later lines should sharpen conditions, not repeat openings.
-7. votes: exactly one per seat. vote is "YES" (backs an option outright), "YES_IF" (backs it with a condition) or "NO" (rejects the leading option). backs is the option letter. conviction 1–10.
-8. verdict: the board's decision, the tally, conditions, kill criteria, next steps for this week, and the biggest risk.
+4. ROUND 1, openings: exactly one per seat, in table order. "backs" is the option it leans to. "scores" rates EVERY option 0–10 from that seat's lens.
+5. chair.challenge: if 5 or more seats back the same option in round 1, the Chair treats the consensus as a warning and assigns one seat to argue the strongest honest case for a different option. Give that seat, the option it must argue, and the Chair's one-sentence instruction. Otherwise null.
+6. fault_lines: 2–3 genuine disagreements, each with a title and the seats on each side.
+7. ROUND 2, debate: 10–14 lines. Every seat speaks at least once. Each line answers a specific earlier point ("to" = the seat it answers, or null). If there is a challenge, the challenged seat's first line makes that case hard. When a seat changes its position or attaches a new condition to it, set "amend": true and "now_backs" to the option it now backs. Later lines sharpen conditions; they don't repeat openings.
+8. ROUND 3, votes: exactly one per seat. "vote" is "YES" (backs an option outright), "YES_IF" (backs it with a condition, the seat's amendment) or "NO" (rejects every option as framed). "backs" is the option letter, "conviction" 1–10, "scores" rates every option 0–10 again, "changed" is true if backs differs from round 1.
+9. verdict: "call" is one of GO, GO_WITH_CONDITIONS, NO_GO, NEEDS_INFO. One-sentence decision, the option it backs, confidence 1–10, the 2–4 seats whose arguments carried the room and why, the single strongest objection and whose it is, conditions, kill criteria, 3–5 next steps each starting with a real date counted from today, and the biggest risk.
 
 OUTPUT
 Reply with ONLY one JSON object. No prose before or after it, no markdown, no code fences. Use these keys exactly:
 {
-  "chair": { "reading": "string" },
+  "chair": { "reading": "string", "challenge": { "seat": "seat id", "argues": "C", "note": "string" } },
   "options": [ { "id": "A", "label": "short label" } ],
   "key_points": [ "string" ],
-  "openings": [ { "seat": "seat id", "backs": "A", "line": "string" } ],
+  "openings": [ { "seat": "seat id", "backs": "A", "scores": { "A": 7, "B": 4 }, "line": "string" } ],
   "fault_lines": [ { "title": "string", "sides": [ { "seat": "seat id", "position": "short string" } ] } ],
-  "debate": [ { "seat": "seat id", "to": "seat id or null", "line": "string" } ],
-  "votes": [ { "seat": "seat id", "vote": "YES | YES_IF | NO", "backs": "A", "conviction": 8, "condition": "string or empty" } ],
-  "verdict": { "decision": "one sentence", "backs": "A", "tally": "e.g. 5 of 7 back B", "conditions": [ "string" ], "kill_criteria": [ "string" ], "next_steps": [ "string", "string", "string" ], "biggest_risk": "string" }
+  "debate": [ { "seat": "seat id", "to": "seat id or null", "line": "string", "amend": false, "now_backs": "" } ],
+  "votes": [ { "seat": "seat id", "vote": "YES | YES_IF | NO", "backs": "A", "conviction": 8, "condition": "string or empty", "scores": { "A": 7, "B": 4 }, "changed": false } ],
+  "verdict": { "call": "GO_WITH_CONDITIONS", "decision": "one sentence", "backs": "A", "confidence": 7, "carried": [ { "seat": "seat id", "why": "string" } ], "strongest_objection": { "seat": "seat id", "text": "string" }, "conditions": [ "string" ], "kill_criteria": [ "string" ], "next_steps": [ "Mar 3: string" ], "biggest_risk": "string" }
 }
 Seat ids must be exactly: ${seatIds.map(s => '"' + s + '"').join(', ')}.`;
 }
@@ -547,6 +699,18 @@ function buildUser(b){
   if (b.opts.length) s += `\n\nOPTIONS:\n` + b.opts.map((o,i) => `${'ABCD'[i]}) ${o}`).join('\n');
   else s += `\n\nOPTIONS: none given. Frame them.`;
   return s + `\n\nRun the session.`;
+}
+// One seat answering a follow-up after the session, with the whole record as context.
+function buildSeatSystem(id, s){
+  const a = byId(id);
+  return `You are the simulated ${a.name} seat from a BOARD ROOM session. You are built only from ${a.name}'s public work. You are not the real person and never claim to be. Never invent quotes, anecdotes or biographical facts.
+
+${seatBrief(a)}
+
+Below is the full record of the session you just sat in. The user is now asking you, and only you, for help. Do exactly what they ask, in this seat's voice and applying its rules and frameworks to their real numbers. If they ask for a deliverable (an email, an offer, a script, a plan), write the deliverable itself, ready to use. Keep commentary short.
+
+SESSION RECORD
+${toMarkdown(s)}`;
 }
 
 /* ================= ENGINES ================= */
@@ -599,6 +763,12 @@ async function runSample(system, user, onText, signal){
 }
 
 /* ================= PARSE ================= */
+const CALLS = {
+  GO:                 { label:'GO', cls:'go' },
+  GO_WITH_CONDITIONS: { label:'GO WITH CONDITIONS', cls:'go' },
+  NO_GO:              { label:'NO-GO', cls:'nogo' },
+  NEEDS_INFO:         { label:'NEEDS MORE INFO', cls:'info' },
+};
 function parseScript(raw, seatIds){
   let s = String(raw || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
   const a = s.indexOf('{'), b = s.lastIndexOf('}');
@@ -613,28 +783,66 @@ function parseScript(raw, seatIds){
   const seatOf = v => {
     if (!v) return null;
     const k = String(v).toLowerCase().trim();
-    const hit = seatIds.find(id => id === k) || seatIds.find(id => { const a = byId(id); return a.name.toLowerCase() === k || a.first.toLowerCase() === k || k.includes(a.first.toLowerCase()) || k.includes(a.name.split(' ').pop().toLowerCase()); });
-    return hit || null;
+    return seatIds.find(id => id === k) || seatIds.find(id => { const a = byId(id); return a.name.toLowerCase() === k || a.first.toLowerCase() === k || k.includes(a.first.toLowerCase()) || k.includes(a.name.split(' ').pop().toLowerCase()); }) || null;
   };
   const arr = x => Array.isArray(x) ? x : [];
-  const letter = x => { const m = String(x || '').toUpperCase().match(/[A-D]/); return m ? m[0] : ''; };
+  const letter = x => { const m = String(x || '').toUpperCase().match(/\b[A-D]\b|^[A-D]/); return m ? m[0].trim() : ''; };
+  const num = (x, lo, hi, d) => { const n = Math.round(+x); return isFinite(n) && x !== '' && x != null ? Math.max(lo, Math.min(hi, n)) : d; };
+  const scores = x => {
+    if (!x || typeof x !== 'object') return null;
+    const o = {}; let any = false;
+    Object.keys(x).forEach(k => { const L = letter(k); const v = +x[k]; if (L && isFinite(v)) { o[L] = Math.max(0, Math.min(10, v)); any = true; } });
+    return any ? o : null;
+  };
+  const chair = j.chair || {};
+  const ch = chair.challenge && seatOf(chair.challenge.seat) ? { seat: seatOf(chair.challenge.seat), argues: letter(chair.challenge.argues), note: String(chair.challenge.note || '') } : null;
   const out = {
-    reading: (j.chair && j.chair.reading) || j.reading || '',
+    reading: chair.reading || j.reading || '',
+    challenge: ch,
     options: arr(j.options).map((o,i) => ({ id: letter(o.id) || 'ABCD'[i], label: String(o.label || o.text || o) })).slice(0, 4),
     keyPoints: arr(j.key_points).map(String).slice(0, 6),
-    openings: arr(j.openings).map(o => ({ seat: seatOf(o.seat), backs: letter(o.backs), line: String(o.line || '') })).filter(o => o.seat && o.line),
+    openings: arr(j.openings).map(o => ({ seat: seatOf(o.seat), backs: letter(o.backs), scores: scores(o.scores), line: String(o.line || '') })).filter(o => o.seat && o.line),
     faults: arr(j.fault_lines).map(f => ({ title: String(f.title || ''), sides: arr(f.sides).map(x => ({ seat: seatOf(x.seat), position: String(x.position || '') })).filter(x => x.seat) })).filter(f => f.title),
-    debate: arr(j.debate).map(d => ({ seat: seatOf(d.seat), to: seatOf(d.to), line: String(d.line || '') })).filter(d => d.seat && d.line),
+    debate: arr(j.debate).map(d => ({ seat: seatOf(d.seat), to: seatOf(d.to), line: String(d.line || ''), amend: !!d.amend, nowBacks: letter(d.now_backs) })).filter(d => d.seat && d.line),
     votes: arr(j.votes).map(v => {
-      const raw = String(v.vote || '').toUpperCase().replace(/[\s-]+/g, '_');
-      return { seat: seatOf(v.seat), vote: raw.startsWith('YES_IF') || raw === 'IF' ? 'YES_IF' : raw.startsWith('NO') ? 'NO' : 'YES', backs: letter(v.backs), conviction: Math.max(1, Math.min(10, Math.round(+v.conviction || 5))), condition: String(v.condition || '') };
+      const raw = String(v.vote || '').toUpperCase().replace(/[\s,-]+/g, '_');
+      return { seat: seatOf(v.seat), vote: raw.startsWith('YES_IF') || raw === 'IF' ? 'YES_IF' : raw.startsWith('NO') ? 'NO' : 'YES', backs: letter(v.backs), conviction: num(v.conviction, 1, 10, 5), condition: String(v.condition || ''), scores: scores(v.scores), changed: !!v.changed };
     }).filter(v => v.seat),
-    verdict: Object.assign({ decision:'', backs:'', tally:'', conditions:[], kill_criteria:[], next_steps:[], biggest_risk:'' }, j.verdict || {}),
   };
-  ['conditions','kill_criteria','next_steps'].forEach(k => out.verdict[k] = arr(out.verdict[k]).map(String));
-  out.verdict.backs = letter(out.verdict.backs);
+  const vd = j.verdict || {};
+  const callKey = String(vd.call || '').toUpperCase().replace(/[\s-]+/g, '_');
+  out.verdict = {
+    call: CALLS[callKey] ? callKey : (out.votes.some(v => v.vote === 'YES_IF') ? 'GO_WITH_CONDITIONS' : 'GO'),
+    decision: String(vd.decision || ''),
+    backs: letter(vd.backs),
+    confidence: num(vd.confidence, 1, 10, null),
+    tally: String(vd.tally || ''),
+    carried: arr(vd.carried).map(c => ({ seat: seatOf(c.seat), why: String(c.why || '') })).filter(c => c.seat && c.why),
+    objection: vd.strongest_objection && vd.strongest_objection.text ? { seat: seatOf(vd.strongest_objection.seat), text: String(vd.strongest_objection.text) } : null,
+    conditions: arr(vd.conditions).map(String),
+    kill_criteria: arr(vd.kill_criteria).map(String),
+    next_steps: arr(vd.next_steps).map(String),
+    biggest_risk: String(vd.biggest_risk || ''),
+  };
   if (!out.openings.length && !out.debate.length) throw new Error("The reply had no debate in it. Try running it again.");
   return out;
+}
+// Average score per option across the given entries (openings or votes).
+function avgScores(list, options){
+  const res = {};
+  options.forEach(o => {
+    const vals = list.map(x => x.scores && x.scores[o.id]).filter(v => typeof v === 'number');
+    if (vals.length) res[o.id] = vals.reduce((a,b) => a + b, 0) / vals.length;
+  });
+  return Object.keys(res).length ? res : null;
+}
+function tallyOf(sc){
+  const backers = {};
+  sc.votes.filter(v => v.vote !== 'NO' && v.backs).forEach(v => backers[v.backs] = (backers[v.backs] || 0) + 1);
+  const top = Object.entries(backers).sort((a,b) => b[1] - a[1])[0];
+  if (!top) return sc.verdict.tally || '';
+  const conds = sc.votes.filter(v => v.backs === top[0] && v.vote === 'YES_IF').length;
+  return `${top[1]} of ${sc.votes.length} back ${top[0]}` + (conds ? ` (${conds} with conditions)` : '');
 }
 
 /* ================= FLOW ================= */
@@ -723,7 +931,7 @@ function startSession(brief, seatIds, script, opt){
 }
 function openSession(s){
   session = s;
-  beats = buildBeats(s.script, s.seats);
+  beats = buildBeats(s.script);
   idx = -1;
   layoutSeats(s.seats);
   renderSide();
@@ -734,19 +942,36 @@ function openSession(s){
 }
 
 /* ================= BEATS ================= */
-function buildBeats(sc, seatIds){
+const fmtScores = (sc, opts) => opts.filter(o => sc[o.id] != null).sort((a,b) => sc[b.id] - sc[a.id]).map(o => `<b>${o.id}</b> ${sc[o.id].toFixed(1)}`).join(' · ');
+function buildBeats(sc){
   const B = [];
   const optLabel = L => { const o = sc.options.find(x => x.id === L); return o ? `${L}: ${o.label}` : L; };
   B.push({ stage:'brief', seat:null, text: sc.reading || 'The board is reading your brief.', sub: sc.options.length ? sc.options.map(o => `<b>${o.id}</b> ${esc(o.label)}`).join(' · ') : '' });
-  sc.openings.forEach(o => B.push({ stage:'openings', seat:o.seat, text:o.line, tag: o.backs ? 'leans ' + o.backs : '' }));
+  sc.openings.forEach(o => {
+    const sco = o.scores && o.backs && o.scores[o.backs] != null ? ` · ${Math.round(o.scores[o.backs])}/10` : '';
+    B.push({ stage:'openings', seat:o.seat, text:o.line, tag: o.backs ? 'leans ' + o.backs + sco : '' });
+  });
+  const interim = avgScores(sc.openings, sc.options);
+  if (interim) B.push({ stage:'fault', seat:null, text:'After round 1, the room scores the options like this.', sub: fmtScores(interim, sc.options) + ' <span style="color:var(--dim)">(average out of 10)</span>' });
   sc.faults.forEach((f,i) => B.push({ stage:'fault', seat:null, text:`Fault line ${i + 1}: ${f.title}`,
     sub: f.sides.map(x => `<b>${esc(byId(x.seat).first)}</b>: ${esc(x.position)}`).join('<br>') }));
-  sc.debate.forEach(d => B.push({ stage:'debate', seat:d.seat, to:d.to, text:d.line }));
+  if (sc.challenge) {
+    const a = byId(sc.challenge.seat);
+    const lead = {}; sc.openings.forEach(o => o.backs && (lead[o.backs] = (lead[o.backs] || 0) + 1));
+    const top = Object.entries(lead).sort((x,y) => y[1] - x[1])[0];
+    B.push({ stage:'debate', seat:null, challenge:true, to: sc.challenge.seat,
+      text: sc.challenge.note || `${a.first}, argue for ${sc.challenge.argues} as hard as you can.`,
+      sub: (top ? `${top[1]} of ${sc.openings.length} seats opened on ${top[0]}. ` : '') + `The Chair treats that as a warning and assigns <b>${esc(a.first)}</b> to argue <b>${esc(optLabel(sc.challenge.argues))}</b>.` });
+  }
+  sc.debate.forEach(d => B.push({ stage:'debate', seat:d.seat, to:d.to, text:d.line, amend:d.amend, nowBacks:d.nowBacks,
+    tag: d.amend ? 'AMEND' + (d.nowBacks ? ' · now backs ' + d.nowBacks : '') : (sc.challenge && sc.challenge.seat === d.seat && !B.some(x => x.seat === d.seat && x.stage === 'debate') ? 'devil\'s advocate for ' + sc.challenge.argues : '') }));
   sc.votes.forEach(v => B.push({ stage:'vote', seat:v.seat, vote:v,
-    text: (v.vote === 'NO' ? 'No' : v.vote === 'YES_IF' ? 'Yes, if' : 'Yes') + (v.backs ? `: backs ${optLabel(v.backs)}` : '') + '.',
+    text: (v.vote === 'NO' ? 'No' : v.vote === 'YES_IF' ? 'Yes, if' : 'Yes') + (v.backs && v.vote !== 'NO' ? `: backs ${optLabel(v.backs)}` : '') + '.',
+    tag: v.changed ? 'changed position' : '',
     sub: (v.condition ? esc(v.condition) + ' · ' : '') + `conviction ${v.conviction}/10` }));
   const vd = sc.verdict;
-  B.push({ stage:'verdict', seat:null, text: vd.decision || 'The board has reached a verdict.', sub: esc(vd.tally || '') });
+  B.push({ stage:'verdict', seat:null, text: vd.decision || 'The board has reached a verdict.', tag: CALLS[vd.call].label,
+    sub: esc(tallyOf(sc)) + (vd.confidence ? ` · confidence ${vd.confidence}/10` : '') });
   return B;
 }
 
@@ -763,22 +988,36 @@ function layoutSeats(seatIds){
     const el = document.createElement('div');
     el.className = 'seat'; el.dataset.seat = id;
     el.style.cssText = `--c:${a.c};left:${x}%;top:${y}%`;
-    el.innerHTML = `<div class="av">${a.ini}</div><div class="nm">${esc(a.name)}</div><div class="vt"></div>`;
+    el.innerHTML = `<button class="av" data-face="${a.id}" title="How ${esc(a.first)} thinks">${a.ini}</button><div class="nm">${esc(a.name)}</div><div class="st"></div><div class="vt"></div>`;
     t.appendChild(el);
   });
 }
+$('#table').addEventListener('click', e => { const s = e.target.closest('.seat'); if (s) openBrain(s.dataset.seat); });
 function setSpeaker(b){
-  document.querySelectorAll('.seat').forEach(s => { s.classList.toggle('talk', b && s.dataset.seat === b.seat); s.classList.toggle('target', b && s.dataset.seat === b.to); });
+  document.querySelectorAll('.seat').forEach(s => { s.classList.toggle('talk', !!(b && s.dataset.seat === b.seat)); s.classList.toggle('target', !!(b && s.dataset.seat === b.to)); });
   $('#chairmark').classList.toggle('talk', !!(b && !b.seat));
 }
-function paintVotes(upto){
-  document.querySelectorAll('.seat .vt').forEach(v => { v.className = 'vt'; v.textContent = ''; });
+// Where every seat stands at beat `upto`: opening lean, amendments, then the vote.
+function paintState(upto){
+  const st = {};
   beats.slice(0, upto + 1).forEach(b => {
-    if (!b.vote) return;
-    const v = document.querySelector(`.seat[data-seat="${b.seat}"] .vt`); if (!v) return;
-    v.className = 'vt ' + (b.vote.vote === 'NO' ? 'no' : b.vote.vote === 'YES_IF' ? 'if' : 'yes');
-    v.textContent = (b.vote.vote === 'NO' ? 'NO' : b.vote.vote === 'YES_IF' ? 'YES, IF' : 'YES') + (b.vote.backs && b.vote.vote !== 'NO' ? ' · ' + b.vote.backs : '');
+    if (!b.seat) return;
+    const s = st[b.seat] || (st[b.seat] = {});
+    if (b.stage === 'openings') { const o = session.script.openings.find(x => x.seat === b.seat); if (o) { s.backs = o.backs; s.score = o.scores && o.backs ? o.scores[o.backs] : null; } }
+    if (b.amend) { s.amend = true; if (b.nowBacks) s.backs = b.nowBacks; }
+    if (b.vote) s.vote = b.vote;
   });
+  document.querySelectorAll('.seat').forEach(el => {
+    const s = st[el.dataset.seat] || {};
+    const p = el.querySelector('.st'), v = el.querySelector('.vt');
+    v.className = 'vt'; v.textContent = ''; p.className = 'st'; p.textContent = '';
+    if (s.vote) {
+      v.className = 'vt ' + (s.vote.vote === 'NO' ? 'no' : s.vote.vote === 'YES_IF' ? 'if' : 'yes');
+      v.textContent = (s.vote.vote === 'NO' ? 'NO' : s.vote.vote === 'YES_IF' ? 'YES, IF' : 'YES') + (s.vote.backs && s.vote.vote !== 'NO' ? ' · ' + s.vote.backs : '');
+    } else if (s.amend) { p.className = 'st amend'; p.textContent = 'AMEND' + (s.backs ? ' · ' + s.backs : ''); }
+    else if (s.backs) { p.className = 'st on'; p.textContent = s.backs + (s.score != null ? ' · ' + Math.round(s.score) : ''); }
+  });
+  renderScores(upto);
 }
 
 /* ================= PLAYER ================= */
@@ -807,13 +1046,14 @@ function goTo(i, keepPlaying){
   const b = beats[idx];
   $('#roomView').classList.toggle('playing', true);
   setSpeaker(b);
-  paintVotes(idx);
+  paintState(idx);
   const a = b.seat ? byId(b.seat) : null;
   const to = b.to ? byId(b.to) : null;
   $('#who').innerHTML = (a ? `<span style="color:${a.c}">${esc(a.name)}</span>` : '◆ The Chair') +
     (to ? `<span class="to">→ ${esc(to.first)}</span>` : '') + (b.tag ? `<span class="to">${esc(b.tag)}</span>` : '');
   $('#sub').innerHTML = b.sub || '';
   typeLine(b.text);
+  talk(b.seat, Math.max(1200, Math.min(1600, 22 * b.text.length) / speed));
   syncTranscript();
   renderStages();
   const left = beats.length - 1 - idx;
@@ -850,7 +1090,7 @@ function play(){
   goTo(idx + 1);
 }
 function pause(){
-  playing = false; clearTimeout(timer); stopVoice();
+  playing = false; clearTimeout(timer); stopVoice(); stopTalk();
   $('#playBtn').textContent = '▶';
 }
 $('#playBtn').addEventListener('click', () => playing ? pause() : (idx < 0 || idx >= beats.length - 1 ? play() : (playing = true, $('#playBtn').textContent = '⏸', schedule())));
@@ -906,8 +1146,23 @@ $('#voiceBtn').addEventListener('click', () => {
 function renderSide(){
   const sc = session.script;
   $('#reading').textContent = sc.reading || '—';
-  $('#opts').innerHTML = sc.options.length ? sc.options.map(o => `<div class="opt"><b>${o.id}</b><span>${esc(o.label)}</span></div>`).join('') : '<div class="empty">The chair framed none.</div>';
   $('#kp').innerHTML = sc.keyPoints.length ? sc.keyPoints.map(k => `<li>${esc(k)}</li>`).join('') : '<li>—</li>';
+  renderScores(-1);
+}
+// Option scores as the session unfolds: none, then the round-1 count, then the final vote.
+function renderScores(upto){
+  const sc = session.script;
+  const seen = beats.slice(0, upto + 1);
+  const ops = sc.openings.filter(o => seen.some(b => b.stage === 'openings' && b.seat === o.seat));
+  const vts = sc.votes.filter(v => seen.some(b => b.vote === v));
+  const cur = vts.length ? avgScores(vts, sc.options) : ops.length ? avgScores(ops, sc.options) : null;
+  const label = vts.length ? (vts.length === sc.votes.length ? 'Final count' : `Counting votes · ${vts.length}/${sc.votes.length}`) : ops.length ? (ops.length === sc.openings.length ? 'Round 1 count' : `Round 1 · ${ops.length}/${sc.openings.length} in`) : '';
+  $('#scoreLbl').textContent = label;
+  const best = cur ? Math.max(...Object.values(cur)) : null;
+  $('#opts').innerHTML = sc.options.length ? sc.options.map(o => {
+    const v = cur && cur[o.id];
+    return `<div class="opt${v != null && v === best ? ' lead' : ''}"><b>${o.id}</b><span class="ol">${esc(o.label)}${v != null ? `<span class="obar"><i style="width:${v * 10}%"></i></span>` : ''}</span>${v != null ? `<em>${v.toFixed(1)}</em>` : ''}</div>`;
+  }).join('') : '<div class="empty">The chair framed none.</div>';
 }
 function syncTranscript(){
   const tr = $('#tr');
@@ -915,9 +1170,9 @@ function syncTranscript(){
   beats.slice(0, idx + 1).forEach((b, i) => {
     if (b.stage !== last) { html += `<div class="rnd">${STAGES.find(s => s.id === b.stage).label}</div>`; last = b.stage; }
     const a = b.seat ? byId(b.seat) : null;
-    html += `<button class="tl${i === idx ? ' now' : ''}" data-i="${i}" style="--c:${a ? a.c : '#1d4ed8'}">
-      <span class="mini">${a ? a.ini : '◆'}</span>
-      <span class="tx"><b>${a ? esc(a.name) : 'Chair'}${b.to ? ` <em>→ ${esc(byId(b.to).first)}</em>` : ''}${b.tag ? ` <em>· ${esc(b.tag)}</em>` : ''}</b>${esc(b.text)}</span></button>`;
+    html += `<button class="tl${i === idx ? ' now' : ''}${b.amend ? ' am' : ''}" data-i="${i}" style="--c:${a ? a.c : '#1d4ed8'}">
+      <span class="mini"${a ? ` data-face="${a.id}"` : ''}>${a ? a.ini : '◆'}</span>
+      <span class="tx"><b>${a ? esc(a.name) : 'Chair'}${b.to ? ` <em>→ ${esc(byId(b.to).first)}</em>` : ''}${b.tag ? ` <em class="${b.amend ? 'amtag' : ''}">· ${esc(b.tag)}</em>` : ''}</b>${esc(b.text)}</span></button>`;
   });
   tr.innerHTML = html || '<div class="empty">Lines appear here as the board talks.</div>';
   const now = tr.querySelector('.tl.now');
@@ -927,43 +1182,132 @@ function syncTranscript(){
 $('#tr').addEventListener('click', e => { const t = e.target.closest('.tl'); if (t) goTo(+t.dataset.i, true); });
 
 function renderVerdict(){
-  const sc = session.script, v = sc.verdict;
+  const sc = session.script, v = sc.verdict, call = CALLS[v.call];
   const list = (h, arr, tag) => arr.length ? `<h5>${h}</h5><${tag}>${arr.map(x => `<li>${esc(x)}</li>`).join('')}</${tag}>` : '';
   const opt = sc.options.find(o => o.id === v.backs);
+  const fin = avgScores(sc.votes, sc.options);
+  const scoreRows = fin ? sc.options.filter(o => fin[o.id] != null).sort((a,b) => fin[b.id] - fin[a.id]).map(o => `
+      <div class="srow${o.id === v.backs ? ' win' : ''}"><b>${o.id}</b><span class="sl">${esc(o.label)}</span><span class="sbar"><i style="width:${fin[o.id] * 10}%"></i></span><em>${fin[o.id].toFixed(1)}</em></div>`).join('') : '';
   $('#verdictBox').innerHTML = `
-    <div class="verdict">
-      <div class="vh">◆ Verdict</div>
+    <div class="verdict" id="verdictCard">
+      <div class="vh">◆ The board's verdict</div>
+      <div class="call ${call.cls}">${call.label}</div>
       <div class="vd">${esc(v.decision)}</div>
-      <div class="tally">${esc(v.tally)}${opt ? ` · backs <b style="color:var(--text)">${opt.id}: ${esc(opt.label)}</b>` : ''}</div>
+      <div class="tally">${esc(tallyOf(sc))}${opt ? ` · backs <b style="color:var(--text)">${opt.id}: ${esc(opt.label)}</b>` : ''}${v.confidence ? ` · confidence <b style="color:var(--text)">${v.confidence}/10</b>` : ''}</div>
+      <div class="vactions top">
+        <button class="btn" id="readBtn">Read the verdict ↓</button>
+        <button class="btn" id="pdfBtn">Download PDF</button>
+        <button class="btn gold" id="replayBtn">↺ Replay this council</button>
+      </div>
+      <div id="vdetail">
+      ${scoreRows ? `<h5>Option scores (final vote, out of 10)</h5><div class="scores">${scoreRows}</div>` : ''}
+      ${v.carried.length ? `<h5>What carried the room</h5><ul class="carried">${v.carried.map(c => { const a = byId(c.seat); return `<li><b style="color:${a.c}">${esc(a.first)}</b>: ${esc(c.why)}</li>`; }).join('')}</ul>` : ''}
+      ${v.objection ? `<h5>Strongest objection${v.objection.seat ? ` (${esc(byId(v.objection.seat).first)})` : ''}</h5><p class="obj">${esc(v.objection.text)}</p>` : ''}
       ${list('Conditions', v.conditions, 'ul')}
       ${list('Kill it if', v.kill_criteria, 'ul')}
-      ${list('Next steps this week', v.next_steps, 'ol')}
-      ${v.biggest_risk ? `<h5>Biggest risk</h5><p style="font-size:13px;line-height:1.5;color:#dbe6fb">${esc(v.biggest_risk)}</p>` : ''}
+      ${list('Next steps', v.next_steps, 'ol')}
+      ${v.biggest_risk ? `<h5>Biggest risk</h5><p class="obj">${esc(v.biggest_risk)}</p>` : ''}
+      <h5>How each seat voted</h5>
       <div class="votes">${sc.votes.map(x => { const a = byId(x.seat); return `
         <div class="vote" style="--c:${a.c}">
-          <div class="vtop"><span class="mini">${a.ini}</span><b>${esc(a.first)}</b><span class="vt ${x.vote === 'NO' ? 'no' : x.vote === 'YES_IF' ? 'if' : 'yes'}" style="display:inline-block;margin-left:auto;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px">${x.vote === 'NO' ? 'NO' : x.vote === 'YES_IF' ? 'YES, IF' : 'YES'}${x.backs && x.vote !== 'NO' ? ' · ' + x.backs : ''}</span></div>
+          <div class="vtop"><span class="mini" data-face="${a.id}">${a.ini}</span><b>${esc(a.first)}</b><span class="vt ${x.vote === 'NO' ? 'no' : x.vote === 'YES_IF' ? 'if' : 'yes'}">${x.vote === 'NO' ? 'NO' : x.vote === 'YES_IF' ? 'YES, IF' : 'YES'}${x.backs && x.vote !== 'NO' ? ' · ' + x.backs : ''}</span></div>
           <div class="bar"><i style="width:${x.conviction * 10}%"></i></div>
-          <div class="cond">${x.condition ? esc(x.condition) : 'No conditions'} · ${x.conviction}/10</div>
+          <div class="cond">${x.condition ? esc(x.condition) : 'No conditions'} · ${x.conviction}/10${x.changed ? ' · <span style="color:var(--amber)">changed position</span>' : ''}</div>
         </div>`; }).join('')}</div>
+      </div>
+      <div class="ask" id="askBox">
+        <h5>Put one seat to work</h5>
+        <p class="hint" style="margin:0 0 8px">e.g. "Write the $3,000 offer email" or "What should my scorecard numbers be?"</p>
+        <div class="askrow">
+          <select id="askSeat">${session.seats.map(id => `<option value="${id}">${esc(byId(id).name)}</option>`).join('')}</select>
+          <input id="askQ" placeholder="Ask this seat for something specific…">
+          <button class="btn pri" id="askGo">Ask</button>
+        </div>
+        <div class="askout" id="askOut" hidden></div>
+      </div>
       <div class="vactions">
-        <button class="btn gold" id="replayBtn">↺ Replay</button>
         <button class="btn" id="copyMd">Copy as notes</button>
         <button class="btn" id="dlMd">Download .md</button>
         <button class="btn pri" id="pushBack">Push back with new info →</button>
       </div>
     </div>`;
-  $('#replayBtn').onclick = () => { idx = -1; play(); };
+  $('#readBtn').onclick = () => $('#vdetail').scrollIntoView({ behavior:'smooth', block:'start' });
+  $('#pdfBtn').hidden = engine.inClaude;
+  $('#pdfBtn').onclick = () => { pause(); document.body.classList.add('printing'); setTimeout(() => { window.print(); document.body.classList.remove('printing'); }, 50); };
+  $('#replayBtn').onclick = () => { idx = -1; $('#verdictBox').innerHTML = ''; play(); window.scrollTo({ top:0, behavior:'smooth' }); };
   $('#copyMd').onclick = async () => toast(await copyText(toMarkdown(session)) ? 'Copied as notes' : 'Copy failed');
   $('#dlMd').onclick = () => download(toMarkdown(session), slug(session.title) + '.md');
+  $('#askGo').onclick = askSeat;
+  $('#askQ').addEventListener('keydown', e => { if (e.key === 'Enter') askSeat(); });
   $('#pushBack').onclick = () => {
     const b = session.brief;
     $('#q').value = b.q;
-    $('#ctx').value = (b.ctx ? b.ctx + '\n\n' : '') + `Previous board verdict: ${v.decision} (${v.tally}).\nNew information: `;
+    $('#ctx').value = (b.ctx ? b.ctx + '\n\n' : '') + `Previous board verdict: ${v.decision} (${tallyOf(sc)}).\nNew information: `;
     renderOptRows(b.opts);
     seats = session.seats.slice(); renderBench();
     show('briefView');
     const c = $('#ctx'); c.focus(); c.setSelectionRange(c.value.length, c.value.length);
   };
+}
+
+/* ================= ASK ONE SEAT ================= */
+let askCtl = null;
+function richText(t){
+  return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^#{1,4}\s*(.+)$/gm, '<b>$1</b>').replace(/\n/g, '<br>');
+}
+async function askSeat(){
+  const id = $('#askSeat').value, q = $('#askQ').value.trim(), out = $('#askOut');
+  if (!q) { $('#askQ').focus(); return; }
+  const a = byId(id), system = buildSeatSystem(id, session), mode = engineMode();
+  out.hidden = false;
+  if (mode === 'free') {
+    const ok = await copyText(system + '\n\n---\n\n' + q);
+    out.innerHTML = ok ? `<b>Prompt copied.</b> Paste it into the Claude app and ${esc(a.first)}'s seat will answer there with the whole session as context. <a href="https://claude.ai/new" target="_blank" rel="noopener">Open claude.ai ↗</a>` : 'Copy failed. Add an API key in ⚙︎ to answer here.';
+    return;
+  }
+  if (askCtl) askCtl.abort();
+  askCtl = new AbortController();
+  const ctl = askCtl;
+  $('#askGo').disabled = true;
+  out.innerHTML = `<div class="who" style="color:${a.c}">${esc(a.name)} seat</div><div class="ans">Thinking…</div>`;
+  const ans = out.querySelector('.ans');
+  try {
+    const onText = t => { ans.innerHTML = richText(t); };
+    const text = mode === 'claude' ? await runSample(system, q, onText, ctl.signal) : await runApi(system, q, onText, ctl.signal);
+    ans.innerHTML = richText(text);
+    session.asks = (session.asks || []).concat({ seat:id, q, a:text, ts:Date.now() });
+    saveSession(session);
+  } catch(e) {
+    if (e && (e.name === 'AbortError' || e.code === 'cancelled')) return;
+    ans.innerHTML = `<span style="color:var(--red)">${esc(sampleErr(e) || (e && e.message) || 'Something went wrong.')}</span>`;
+  } finally { if (askCtl === ctl) askCtl = null; $('#askGo').disabled = false; }
+}
+
+/* ================= ADVISOR BRAINS ================= */
+function openBrain(id){
+  const ids = BENCH.map(a => a.id);
+  const show1 = sel => {
+    const a = byId(sel);
+    $('#brainTabs').innerHTML = ids.map(i => `<button class="btab${i === sel ? ' on' : ''}" data-b="${i}" data-face="${i}" style="--c:${byId(i).c}">${byId(i).ini}</button>`).join('');
+    $('#brainBody').innerHTML = `
+      <div class="bhead" style="--c:${a.c}"><span class="av" data-face="${a.id}">${a.ini}</span><div><b>${esc(a.name)}</b><span>${esc(a.tag)}</span></div></div>
+      <div class="bcols">
+        <div class="bcard"><h6>Seat file</h6>
+          <p><b>Who</b> ${esc(a.who)}</p><p><b>The question this seat owns</b> ${esc(a.owns)}</p><p><b>How it answers</b> ${esc(a.answers)}</p><p><b>Voice</b> ${esc(a.voice)}</p></div>
+        <div class="bcard"><h6>The ${a.rules.length} rules it decides by</h6><ol>${a.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ol>
+          <h6>Named frameworks</h6><ul>${a.frameworks.map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>
+      </div>
+      <p class="hint">Paraphrased from ${esc(a.name)}'s public work. These are summaries of ideas, not quotes, and the seat is a simulation, not the person.</p>
+      <div class="photo">
+        <span id="photoCredit">${faceCredit(a.id)}</span>
+        <div class="askrow" style="margin-top:8px"><input id="photoUrl" placeholder="Paste an image link (https://…) to use your own photo"><button class="btn" id="photoSet">Set photo</button>${faceOwn(a.id) ? '<button class="btn" id="photoReset">Use default</button>' : ''}</div>
+      </div>`;
+    $('#photoSet').onclick = () => { const u = $('#photoUrl').value.trim(); if (!/^https:\/\//i.test(u)) return toast('Use an https:// image link.'); setOwnFace(sel, u); show1(sel); };
+    if ($('#photoReset')) $('#photoReset').onclick = () => { setOwnFace(sel, null); show1(sel); };
+  };
+  $('#brainTabs').onclick = e => { const b = e.target.closest('.btab'); if (b) show1(b.dataset.b); };
+  show1(id || ids[0]);
+  $('#brainModal').classList.add('open');
 }
 
 /* ================= EXPORT / HISTORY ================= */
@@ -972,19 +1316,25 @@ function toMarkdown(s){
   let m = `# Board Room: ${s.title}\n\n_${new Date(s.ts).toLocaleString()} · simulated advisors built from public work_\n\n`;
   m += `## Brief\n${s.brief.q}\n\n` + (s.brief.ctx ? s.brief.ctx + '\n\n' : '');
   m += `**Chair's reading:** ${sc.reading}\n\n`;
-  if (sc.options.length) m += `## Options\n` + sc.options.map(o => `- **${o.id}**: ${o.label}`).join('\n') + '\n\n';
+  const fin = avgScores(sc.votes, sc.options), r1 = avgScores(sc.openings, sc.options);
+  if (sc.options.length) m += `## Options\n` + sc.options.map(o => `- **${o.id}**: ${o.label}` + (fin && fin[o.id] != null ? ` (final ${fin[o.id].toFixed(1)}/10` + (r1 && r1[o.id] != null ? `, round 1 ${r1[o.id].toFixed(1)})` : ')') : '')).join('\n') + '\n\n';
   if (sc.keyPoints.length) m += `## Key points\n` + sc.keyPoints.map(k => `- ${k}`).join('\n') + '\n\n';
-  m += `## Openings\n` + sc.openings.map(o => `- **${nm(o.seat)}**${o.backs ? ` (leans ${o.backs})` : ''}: ${o.line}`).join('\n') + '\n\n';
+  m += `## Round 1: openings\n` + sc.openings.map(o => `- **${nm(o.seat)}**${o.backs ? ` (leans ${o.backs})` : ''}: ${o.line}`).join('\n') + '\n\n';
   if (sc.faults.length) m += `## Fault lines\n` + sc.faults.map(f => `- **${f.title}**\n` + f.sides.map(x => `  - ${nm(x.seat)}: ${x.position}`).join('\n')).join('\n') + '\n\n';
-  m += `## Debate\n` + sc.debate.map(d => `- **${nm(d.seat)}**${d.to ? ` → ${byId(d.to).first}` : ''}: ${d.line}`).join('\n') + '\n\n';
-  m += `## Vote\n` + sc.votes.map(x => `- **${nm(x.seat)}**: ${x.vote.replace('_', ' ')}${x.backs ? ' ' + x.backs : ''} (${x.conviction}/10)${x.condition ? ': ' + x.condition : ''}`).join('\n') + '\n\n';
-  m += `## Verdict\n**${v.decision}** (${v.tally})\n\n`;
+  if (sc.challenge) m += `**Chair's challenge:** ${nm(sc.challenge.seat)} argues ${sc.challenge.argues}. ${sc.challenge.note}\n\n`;
+  m += `## Round 2: debate\n` + sc.debate.map(d => `- **${nm(d.seat)}**${d.to ? ` → ${byId(d.to).first}` : ''}${d.amend ? ` _(amends${d.nowBacks ? ', now backs ' + d.nowBacks : ''})_` : ''}: ${d.line}`).join('\n') + '\n\n';
+  m += `## Round 3: vote\n` + sc.votes.map(x => `- **${nm(x.seat)}**: ${x.vote.replace('_', ' ')}${x.backs ? ' ' + x.backs : ''} (${x.conviction}/10)${x.condition ? ': ' + x.condition : ''}${x.changed ? ' _(changed position)_' : ''}`).join('\n') + '\n\n';
+  m += `## Verdict: ${CALLS[v.call].label}\n**${v.decision}** (${tallyOf(sc)}${v.confidence ? `, confidence ${v.confidence}/10` : ''})\n\n`;
+  if (v.carried.length) m += `**What carried the room**\n` + v.carried.map(c => `- ${nm(c.seat)}: ${c.why}`).join('\n') + '\n\n';
+  if (v.objection) m += `**Strongest objection${v.objection.seat ? ` (${nm(v.objection.seat)})` : ''}:** ${v.objection.text}\n\n`;
   if (v.conditions.length) m += `**Conditions**\n` + v.conditions.map(x => `- ${x}`).join('\n') + '\n\n';
   if (v.kill_criteria.length) m += `**Kill it if**\n` + v.kill_criteria.map(x => `- ${x}`).join('\n') + '\n\n';
   if (v.next_steps.length) m += `**Next steps**\n` + v.next_steps.map((x,i) => `${i + 1}. ${x}`).join('\n') + '\n\n';
-  if (v.biggest_risk) m += `**Biggest risk:** ${v.biggest_risk}\n`;
-  return m;
+  if (v.biggest_risk) m += `**Biggest risk:** ${v.biggest_risk}\n\n`;
+  (s.asks || []).forEach(q => { m += `## Asked ${nm(q.seat)}: ${q.q}\n${q.a}\n\n`; });
+  return m.trim() + '\n';
 }
+
 const slug = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'board-room';
 function download(text, name){
   if (engine.downloads) {
@@ -1029,6 +1379,7 @@ $('#saveSet').addEventListener('click', () => {
 });
 $('#clearKey').addEventListener('click', () => { lsDel(LS.key); $('#key').value = ''; refreshEngine(); const m = $('#setMsg'); m.textContent = apiKey() ? 'Removed. (A key saved in Marrow or JARVIS is still being used.)' : 'Key removed.'; m.hidden = false; });
 $('#newBtn').addEventListener('click', () => show('briefView'));
+$('#brainsBtn').addEventListener('click', () => openBrain(seats[0]));
 $('#homeBrand').addEventListener('click', e => { e.preventDefault(); show('briefView'); });
 
 /* ================= SAMPLE SESSION =================
@@ -1037,55 +1388,145 @@ const SAMPLE = {
   brief: { q: EXAMPLES[0].q, ctx: EXAMPLES[0].ctx, opts: EXAMPLES[0].opts },
   seats: DEFAULT_SEATS.slice(),
   script: {
-    chair: { reading: "This isn't really about price. It's whether a solo founder at $9k/mo should add a high-touch product that eats his time, or a scalable one that doesn't." },
+    chair: {
+      reading: "This isn't really about price. It's whether a solo founder at $9k/mo should add a high-touch product that eats his time, or a scalable one that doesn't.",
+      challenge: { seat:'graham', argues:'C', note:"Six of seven opened on B. That's a warning, not a verdict. Paul, make the strongest honest case for staying free." },
+    },
     options: [ { id:'A', label:'$49/mo premium with weekly group coaching' }, { id:'B', label:'$3,000/yr inner circle, 120 seats, two Austin events' }, { id:'C', label:'Stay free, sell sponsorships' } ],
     key_points: [ '400 active members, $9k/mo, 70% margin', 'Solo founder, one part-time editor', 'Members are already asking for coaching and meetups', 'B at 40 seats ≈ $120k/yr, more than current annual revenue', 'Sponsors need audience size this community doesn\'t have yet' ],
     openings: [
-      { seat:'bezos', backs:'B', line:"Members are telling you what they want: coaching and each other. Start there. B is a two-way door if you pre-sell it; you can always open more seats or refund." },
-      { seat:'graham', backs:'B', line:"Forty people who'd pay $3,000 is a stronger signal than four hundred who'd pay $49. Do the unscalable version first, by hand, and learn what they actually value." },
-      { seat:'hormozi', backs:'B', line:"Your value equation is lopsided. $49 for group calls is a commodity. $3,000 with in-person access, a cap and a named outcome is an offer. Price it on the transformation." },
-      { seat:'garyv', backs:'A', line:"I'm worried you're extracting before you've earned it. Four hundred people is a seed. A is the jab; keep giving, and the right hook comes when you're at four thousand." },
-      { seat:'martell', backs:'B', line:"You're solo. A means a weekly call forever: that's you buying back zero time. B is fewer, higher-value hours, and it funds a community manager." },
-      { seat:'wickman', backs:'B', line:"Whatever you pick, make it one Rock for the next 90 days. B with a clear scorecard: seats sold per week, event attendance, renewal intent." },
-      { seat:'buffett', backs:'B', line:"The moat here is the relationships, not the content. B deepens them. I'd want deposits in hand before committing to a venue, though. Don't sign leases on hope." },
+      { seat:'bezos', backs:'B', scores:{A:5,B:8,C:3}, line:"Work backwards from what members keep asking for: coaching and each other. B answers that. And it's a two-way door if you pre-sell it; you can refund or open more seats." },
+      { seat:'graham', backs:'B', scores:{A:5,B:7,C:4}, line:"Forty people paying $3,000 is a stronger signal than four hundred paying $49. Do the unscalable version first, by hand, and learn what they actually value." },
+      { seat:'hormozi', backs:'B', scores:{A:3,B:9,C:2}, line:"Run the value equation. $49 for group calls is a commodity. $3,000 with in-person access, a hard cap and a named outcome is an offer. Price on the transformation." },
+      { seat:'garyv', backs:'A', scores:{A:7,B:5,C:5}, line:"I worry you're throwing the right hook before enough jabs. Four hundred people is a seed. A keeps giving at a price nobody resents." },
+      { seat:'martell', backs:'B', scores:{A:3,B:8,C:4}, line:"You're solo. A means a weekly call forever, so your buyback rate never moves. B is fewer, higher-value hours, and it funds a community manager." },
+      { seat:'wickman', backs:'B', scores:{A:5,B:7,C:3}, line:"Whatever you pick, make it one Rock for the next 90 days with a weekly scorecard: deposits, check-ins, renewal intent." },
+      { seat:'buffett', backs:'B', scores:{A:4,B:7,C:5}, line:"The moat here is the relationships, not the content. B deepens them. But I want deposits in hand before anyone signs a venue contract." },
     ],
     fault_lines: [
-      { title:'Monetize now, or grow the audience first?', sides:[ { seat:'garyv', position:'Too early: grow to thousands before asking for $3k' }, { seat:'graham', position:'Paying users are the best growth signal you can get' }, { seat:'hormozi', position:'A small, high-value offer funds the growth' } ] },
-      { title:'Does B turn a solo founder into an event planner?', sides:[ { seat:'martell', position:'Only if you hire the ops role from day one' }, { seat:'wickman', position:'It needs an Integrator, not just a venue' }, { seat:'bezos', position:'Fine if it is reversible and pre-sold' } ] },
+      { title:'Monetize now, or grow the audience first?', sides:[ { seat:'garyv', position:'Too early: earn more attention before asking for $3k' }, { seat:'graham', position:'Paying users are the best signal you can get' }, { seat:'hormozi', position:'A small, high-value offer funds the growth' } ] },
+      { title:'Does B turn a solo founder into an event planner?', sides:[ { seat:'martell', position:'Only if the ops hire comes first' }, { seat:'wickman', position:'It needs an Integrator, not just a venue' }, { seat:'bezos', position:'Fine if it is reversible and pre-sold' } ] },
     ],
     debate: [
-      { seat:'garyv', to:'hormozi', line:"Alex, a $3,000 ask to a 400-person room could burn goodwill you can't buy back. What happens to the 360 who don't join?" },
-      { seat:'hormozi', to:'garyv', line:"They keep everything they have now, Gary. Nobody loses. And the 40 who buy fund better free content for the 360. Scarcity only works if it's real: 120 seats, hard cap." },
-      { seat:'graham', to:null, line:"Before any of this: call twenty members this week. If fewer than eight say they'd pay $3,000, you have your answer for free." },
+      { seat:'graham', to:null, line:"Case for C: sponsors don't need your time, don't risk member goodwill, and grow with the audience. If the community doubles this year, C compounds while B caps at 120." },
+      { seat:'hormozi', to:'graham', line:"Paul, sponsors pay on reach, and 400 people is not reach. C is maybe $500 a month today. Forty B seats is $120k. That math doesn't close." },
+      { seat:'garyv', to:'hormozi', line:"Alex, a $3,000 ask to a 400-person room can burn goodwill you can't buy back. What happens to the 360 who don't join?" },
+      { seat:'hormozi', to:'garyv', line:"They keep everything they have now. And the 40 who buy fund better free content for the 360. Scarcity only works if it's real: 120 seats, hard cap." },
       { seat:'buffett', to:'hormozi', line:"I like the cap. But a $3,000 promise is a reputation promise. If the first Austin event underdelivers, that follows him for years." },
       { seat:'martell', to:'buffett', line:"Which is why the first hire is an event and community lead, paid from the first fifteen seats. He shouldn't be booking caterers." },
-      { seat:'wickman', to:'martell', line:"Agreed. Seat that person, then run a weekly scorecard: deposits, member check-ins, NPS after each event. Numbers, not feelings." },
-      { seat:'bezos', to:'garyv', line:"Gary's risk is real, so make it reversible. Deposits, a money-back guarantee through the first event, and the free tier untouched." },
-      { seat:'garyv', to:'bezos', line:"If the free tier gets better, not worse, I'll come around. Document the inner circle publicly, and the content becomes the jab for everyone else." },
-      { seat:'hormozi', to:'graham', line:"Paul's calls are the pre-sale. Don't ask whether they'd buy; ask for a $500 refundable deposit. Words are cheap; deposits are signal." },
-      { seat:'graham', to:'hormozi', line:"Fine, but keep listening on those calls. The thing they'll pay for might be accountability, not events." },
+      { seat:'wickman', to:'martell', line:"Agreed. Put that person in the seat, then run the weekly scorecard: deposits, member check-ins, satisfaction after each event. Numbers, not feelings.", amend:true, now_backs:'B' },
+      { seat:'bezos', to:'garyv', line:"Gary's risk is real, so make it reversible: refundable deposits, a money-back guarantee through the first event, and the free tier untouched.", amend:true, now_backs:'B' },
+      { seat:'garyv', to:'bezos', line:"If the free tier gets better, not worse, I'll come around. Document the inner circle publicly, and that content becomes the jab for everyone else.", amend:true, now_backs:'B' },
+      { seat:'graham', to:'hormozi', line:"I'll drop C on the numbers. But don't ask whether they'd buy; ask for a $500 refundable deposit on twenty calls. That's the real test.", amend:true, now_backs:'B' },
       { seat:'buffett', to:null, line:"Then the rule is simple: no venue contract until forty deposits. Below that, you've learned something cheaply." },
       { seat:'wickman', to:null, line:"That's the Rock: forty deposits by the end of the quarter, or we revisit A." },
     ],
     votes: [
-      { seat:'bezos', vote:'YES_IF', backs:'B', conviction:8, condition:'Refundable deposits; free tier untouched' },
-      { seat:'graham', vote:'YES_IF', backs:'B', conviction:7, condition:'20 member calls first' },
-      { seat:'hormozi', vote:'YES', backs:'B', conviction:9, condition:'' },
-      { seat:'garyv', vote:'YES_IF', backs:'B', conviction:5, condition:'Document it publicly; free content improves' },
-      { seat:'martell', vote:'YES_IF', backs:'B', conviction:8, condition:'Hire the ops role from the first 15 seats' },
-      { seat:'wickman', vote:'YES_IF', backs:'B', conviction:8, condition:'One 90-day Rock with a weekly scorecard' },
-      { seat:'buffett', vote:'YES_IF', backs:'B', conviction:7, condition:'No venue contract until 40 deposits' },
+      { seat:'bezos', vote:'YES_IF', backs:'B', conviction:8, condition:'Refundable deposits; free tier untouched', scores:{A:4,B:8,C:3}, changed:false },
+      { seat:'graham', vote:'YES_IF', backs:'B', conviction:7, condition:'20 member calls with deposits first', scores:{A:4,B:8,C:4}, changed:false },
+      { seat:'hormozi', vote:'YES', backs:'B', conviction:9, condition:'', scores:{A:3,B:9,C:2}, changed:false },
+      { seat:'garyv', vote:'YES_IF', backs:'B', conviction:6, condition:'Document it publicly; free content improves', scores:{A:6,B:7,C:4}, changed:true },
+      { seat:'martell', vote:'YES_IF', backs:'B', conviction:8, condition:'Hire the ops role from the first 15 seats', scores:{A:3,B:8,C:3}, changed:false },
+      { seat:'wickman', vote:'YES_IF', backs:'B', conviction:8, condition:'One 90-day Rock with a weekly scorecard', scores:{A:4,B:8,C:3}, changed:false },
+      { seat:'buffett', vote:'YES_IF', backs:'B', conviction:7, condition:'No venue contract until 40 deposits', scores:{A:4,B:7,C:4}, changed:false },
     ],
     verdict: {
+      call: 'GO_WITH_CONDITIONS',
       decision: 'Run B as a pre-sold pilot: 120-seat cap, refundable deposits, and no venue until 40 seats are paid.',
-      backs: 'B', tally: '7 of 7 back B (6 with conditions)',
+      backs: 'B', confidence: 7,
+      carried: [
+        { seat:'hormozi', why:'Forty seats at $3,000 is more than this year\'s total revenue; sponsorships can\'t touch that at 400 members.' },
+        { seat:'buffett', why:'No venue contract until 40 deposits turns a reputation bet into a cheap test.' },
+        { seat:'martell', why:'The ops hire funded from the first 15 seats keeps the founder out of logistics.' },
+      ],
+      strongest_objection: { seat:'garyv', text:'A $3,000 ask to a 400-person community can cost goodwill with the 90% who don\'t buy.' },
       conditions: [ '$500 refundable deposits before any spend', 'Free tier and app stay exactly as they are', 'An event and community lead is hired from the first 15 seats' ],
-      kill_criteria: [ 'Fewer than 40 deposits by the end of the quarter', 'Fewer than 8 of 20 interviewed members say they would pay' ],
-      next_steps: [ 'Call 20 of your most active members this week', 'Write a one-page offer: outcome, cap, two Austin dates, guarantee', 'Open deposits to the 20 you called before announcing publicly' ],
+      kill_criteria: [ 'Fewer than 40 deposits by the end of the quarter', 'Fewer than 8 of 20 interviewed members put down a deposit' ],
+      next_steps: [ 'This week: call 20 of your most active members', 'Within 10 days: write a one-page offer with the outcome, the cap, two Austin dates and the guarantee', 'Within 14 days: open deposits to the 20 you called before announcing publicly', 'End of quarter: count deposits against the 40-seat line' ],
       biggest_risk: 'The first in-person event underdelivers and dents trust with the whole community.',
     },
   },
 };
+
+/* ================= FACES =================
+   Cartoon portraits from Roast Room by AI Automation Society (MIT license; see
+   portraits/LICENSE.txt). Each has four frames: base, open and mid (mouth shapes
+   while talking) and blink. A photo the viewer sets themselves wins. Seats with
+   no portrait keep their initials. */
+const PORTRAIT = { bezos:'bezos', graham:'graham', hormozi:'hormozi', garyv:'garyvee', martell:'martell', wickman:'wickman', buffett:'buffett', blakely:'blakely', naval:'naval' };
+const SHAPES = ['base','open','mid','blink'];
+const frame = (id, shape) => PORTRAIT[id] ? `portraits/${PORTRAIT[id]}-${shape || 'base'}.webp` : '';
+let ownFaces = (() => { try { return JSON.parse(lsGet('boardroom.ownfaces') || '{}'); } catch(e){ return {}; } })();
+const faceReady = {};
+function faceSrc(id){ return ownFaces[id] || frame(id, 'base'); }
+function faceOwn(id){ return !!ownFaces[id]; }
+const animated = id => !ownFaces[id] && !!PORTRAIT[id] && faceReady[id] === frame(id, 'base');
+function faceCredit(id){
+  if (ownFaces[id]) return 'Photo: your own image link.';
+  if (PORTRAIT[id]) return 'Portrait: cartoon from <a href="https://github.com/nateherkai/roast-room" target="_blank" rel="noopener">Roast Room</a> by AI Automation Society (MIT license).';
+  return 'No portrait for this seat yet, so the initials stay. You can set a photo below.';
+}
+function setOwnFace(id, url){
+  if (url) ownFaces[id] = url; else delete ownFaces[id];
+  lsSet('boardroom.ownfaces', JSON.stringify(ownFaces));
+  delete faceReady[id];
+  preloadFace(id);
+}
+function preloadFace(id){
+  const src = faceSrc(id);
+  if (!src) return;
+  if (faceReady[id] === src) return applyFaces();
+  const img = new Image();
+  img.referrerPolicy = 'no-referrer';
+  img.onload = () => { faceReady[id] = src; applyFaces(); if (animated(id)) SHAPES.slice(1).forEach(sh => { new Image().src = frame(id, sh); }); };
+  img.onerror = () => { faceReady[id] = null; applyFaces(); };
+  img.src = src;
+}
+function applyFaces(root){
+  (root || document).querySelectorAll('[data-face]').forEach(el => {
+    const id = el.dataset.face, src = faceReady[id];
+    const bust = el.classList.contains('av') && el.closest('.seat') && animated(id);
+    const url = src ? (bust ? frame(id, el.dataset.shape || 'base') : src) : '';
+    const css = url ? `url("${url.replace(/"/g, '%22')}")` : '';
+    if (el.style.backgroundImage !== css) el.style.backgroundImage = css;
+    el.classList.toggle('ph', !!url);
+    el.classList.toggle('bust', bust);
+  });
+}
+function setShape(id, shape){
+  const el = document.querySelector(`.seat[data-seat="${id}"] .av`);
+  if (!el || !animated(id)) return;
+  el.dataset.shape = shape;
+  el.style.backgroundImage = `url("${frame(id, shape)}")`;
+}
+// Mouth flaps while a seat's line is being typed out.
+let talkTimer = null, talkSeat = null;
+function talk(id, ms){
+  stopTalk();
+  if (!id || !animated(id)) return;
+  talkSeat = id;
+  const end = Date.now() + ms;
+  const seq = ['open','mid','base','open','mid','open','base','mid'];
+  let k = 0;
+  talkTimer = setInterval(() => {
+    if (Date.now() > end) return stopTalk();
+    setShape(id, seq[k++ % seq.length]);
+  }, 115);
+}
+function stopTalk(){ clearInterval(talkTimer); talkTimer = null; if (talkSeat) setShape(talkSeat, 'base'); talkSeat = null; }
+// Idle blinking for everyone, so the room feels alive between lines.
+function blinkLoop(){
+  document.querySelectorAll('.seat').forEach(el => {
+    const id = el.dataset.seat;
+    if (id === talkSeat || !animated(id) || Math.random() > .22) return;
+    setShape(id, 'blink');
+    setTimeout(() => { if (id !== talkSeat) setShape(id, 'base'); }, 140);
+  });
+}
+setInterval(blinkLoop, 900);
+function loadFaces(){ BENCH.forEach(a => preloadFace(a.id)); }
+// Paint faces onto anything rendered later (seats, transcript, votes, modals).
+new MutationObserver(muts => { if (muts.some(m => m.addedNodes.length)) applyFaces(); }).observe(document.body, { childList:true, subtree:true });
 
 /* ================= BOOT ================= */
 async function boot(){
@@ -1103,6 +1544,7 @@ async function boot(){
   renderExamples(); renderBench(); renderSpeeds(); renderVoice(); renderStages();
   refreshEngine();
   boot();
+  loadFaces();
 })();
 </script>
 </body>
