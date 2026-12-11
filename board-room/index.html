@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#060d1c">
+<title>Board Room</title>
+<style>
+:root{
+  --bg:#050b18; --bg2:#0a1630; --panel:rgba(14,28,58,.72); --line:rgba(120,170,255,.16); --line2:rgba(120,170,255,.3);
+  --text:#e8f0ff; --muted:#8ea3c7; --dim:#5d7096; --cyan:#5cc8ff; --gold:#ffcf5c; --green:#3ee08f; --red:#ff6470; --amber:#ffb547;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(60,130,255,.22), transparent 60%),
+    radial-gradient(800px 500px at 50% 110%, rgba(40,90,200,.18), transparent 60%),
+    var(--bg);
+  min-height:100dvh; overflow-x:hidden;
+}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,textarea,select{font:inherit;color:inherit}
+a{color:var(--cyan)}
+.wrap{max-width:1240px;margin:0 auto;padding:14px 16px 40px}
+
+/* header */
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#1d4ed8,#5cc8ff);box-shadow:0 0 22px rgba(92,200,255,.45);font-weight:900;font-size:14px;letter-spacing:-.5px}
+.brand b{font-size:17px;letter-spacing:2px}
+.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.5px}
+.back{color:var(--muted);font-size:13px;text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:999px}
+.hspace{flex:1}
+.hbtn{font-size:13px;padding:8px 12px;border-radius:999px;border:1px solid var(--line2);background:rgba(20,40,80,.5)}
+.hbtn:hover{border-color:var(--cyan)}
+.engine{font-size:11px;letter-spacing:.6px;color:var(--muted);padding:5px 10px;border-radius:999px;border:1px solid var(--line)}
+.engine i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dim);margin-right:6px;vertical-align:1px}
+.engine.on i{background:var(--green);box-shadow:0 0 8px var(--green)}
+
+/* stage chips */
+.stages{display:flex;gap:6px;justify-content:center;margin:16px 0 10px;flex-wrap:wrap}
+.chip{font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--dim);background:rgba(10,22,48,.6);white-space:nowrap}
+.chip::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px;opacity:.7}
+.chip.done{color:var(--muted)}
+.chip.now{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 14px rgba(92,200,255,.25)}
+.chip:disabled{cursor:default}
+
+/* layout */
+.room{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(8px)}
+
+/* table stage */
+.stage{position:relative;padding:14px 14px 12px;overflow:hidden}
+.table{position:relative;height:300px;margin-top:4px}
+.table .oval{position:absolute;left:8%;right:8%;bottom:8px;height:120px;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 30%, rgba(92,200,255,.25), rgba(20,50,110,.35) 55%, rgba(8,20,45,.2) 75%);
+  border:1px solid rgba(92,200,255,.35);box-shadow:0 0 60px rgba(60,140,255,.25), inset 0 0 40px rgba(92,200,255,.15)}
+.table .oval::after{content:'';position:absolute;inset:22% 30%;border-radius:50%;border:1px dashed rgba(92,200,255,.25)}
+.seat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;
+  transition:transform .35s ease, opacity .35s ease, filter .35s ease;width:96px;text-align:center}
+.av{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:19px;letter-spacing:-.5px;
+  background:radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 70%, white 30%), var(--c) 55%, color-mix(in srgb, var(--c) 50%, black 50%));
+  border:2px solid rgba(255,255,255,.25);box-shadow:0 6px 18px rgba(0,0,0,.45);position:relative}
+.nm{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(6,14,32,.85);border:1px solid var(--line2);white-space:nowrap}
+.seat .vt{white-space:nowrap;font-size:10px;font-weight:800;letter-spacing:.5px;padding:2px 7px;border-radius:6px;display:none}
+.vt.yes{display:inline-block;background:rgba(62,224,143,.16);color:var(--green);border:1px solid rgba(62,224,143,.4)}
+.vt.no{display:inline-block;background:rgba(255,100,112,.14);color:var(--red);border:1px solid rgba(255,100,112,.4)}
+.vt.if{display:inline-block;background:rgba(255,181,71,.14);color:var(--amber);border:1px solid rgba(255,181,71,.4)}
+.room.playing .seat{opacity:.55;filter:saturate(.6)}
+.seat.talk{opacity:1 !important;filter:none !important;transform:translate(-50%,-50%) scale(1.14);z-index:3}
+.seat.talk .av{box-shadow:0 0 0 3px var(--c),0 0 30px var(--c)}
+.seat.talk .av::after{content:'';position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--c);opacity:.6;animation:ring 1.4s ease-out infinite}
+.seat.target .av{box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+@keyframes ring{from{transform:scale(.9);opacity:.7}to{transform:scale(1.3);opacity:0}}
+.chairmark{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;transition:color .3s}
+.chairmark.talk{color:var(--cyan);text-shadow:0 0 12px var(--cyan)}
+
+/* caption */
+.caption{min-height:118px;margin:10px 4px 0;padding:14px 16px;border-radius:14px;background:rgba(4,10,24,.7);border:1px solid var(--line)}
+.caption .who{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--cyan);font-weight:800;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.caption .who .to{color:var(--muted);font-weight:600;letter-spacing:.5px;text-transform:none}
+.caption .say{font-size:18px;line-height:1.45;margin-top:6px;font-weight:600}
+.caption .say .cur{display:inline-block;width:8px;height:18px;background:var(--cyan);vertical-align:-3px;margin-left:2px;animation:blink 1s steps(2) infinite}
+.caption .sub{margin-top:8px;font-size:13px;color:var(--muted);line-height:1.5}
+.caption .sub b{color:var(--text)}
+@keyframes blink{50%{opacity:0}}
+
+/* controls */
+.controls{display:flex;align-items:center;gap:8px;margin:12px 4px 2px;flex-wrap:wrap}
+.cbtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-size:14px;background:rgba(20,40,80,.55)}
+.cbtn.main{width:46px;height:46px;background:linear-gradient(135deg,#1d4ed8,#38bdf8);border:0;font-size:16px;box-shadow:0 0 18px rgba(56,189,248,.4)}
+.cbtn:disabled{opacity:.35;cursor:default}
+.upnext{font-size:12px;color:var(--muted);margin-left:4px}
+.speeds{display:flex;gap:4px;margin-left:auto}
+.spd{font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line)}
+.spd.on{border-color:var(--cyan);color:var(--cyan)}
+.tgl{font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line)}
+.tgl.on{border-color:var(--gold);color:var(--gold)}
+.progress{height:3px;border-radius:3px;background:rgba(120,170,255,.12);margin:10px 4px 0;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1d4ed8,#5cc8ff);transition:width .3s}
+
+/* side panel */
+.side{padding:14px;max-height:calc(100dvh - 140px);overflow:auto;position:sticky;top:12px}
+.side h4{font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);margin:14px 0 8px}
+.side h4:first-child{margin-top:0}
+.reading{font-size:14px;line-height:1.5;padding:10px 12px;border-radius:12px;background:rgba(92,200,255,.07);border:1px solid rgba(92,200,255,.2)}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;gap:8px;font-size:13px;line-height:1.4;align-items:flex-start}
+.opt b{flex:none;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:11px;background:rgba(92,200,255,.14);color:var(--cyan)}
+.kp{list-style:none;display:flex;flex-direction:column;gap:6px}
+.kp li{font-size:13px;line-height:1.45;padding-left:14px;position:relative;color:#cfdcf5}
+.kp li::before{content:'';position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;background:var(--cyan)}
+.tr{display:flex;flex-direction:column;gap:8px}
+.tl{display:flex;gap:9px;padding:8px;border-radius:12px;border:1px solid transparent;cursor:pointer;text-align:left;width:100%}
+.tl:hover{background:rgba(92,200,255,.05)}
+.tl.now{border-color:rgba(92,200,255,.35);background:rgba(92,200,255,.08)}
+.tl .mini{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:800;background:var(--c)}
+.tl .tx{font-size:13px;line-height:1.45;color:#d5e1f8}
+.tl .tx b{display:block;font-size:11px;color:var(--text);margin-bottom:1px}
+.tl .tx b em{font-style:normal;color:var(--muted);font-weight:500}
+.rnd{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--dim);padding:6px 2px 0;border-top:1px solid var(--line)}
+.empty{font-size:13px;color:var(--dim)}
+
+/* verdict */
+.verdict{margin-top:14px;padding:16px;border-radius:16px;background:linear-gradient(160deg,rgba(255,207,92,.12),rgba(20,40,80,.4));border:1px solid rgba(255,207,92,.35)}
+.verdict .vh{font-size:10px;letter-spacing:1.8px;color:var(--gold);text-transform:uppercase;font-weight:800}
+.verdict .vd{font-size:18px;font-weight:800;line-height:1.35;margin:6px 0 4px}
+.verdict .tally{font-size:13px;color:var(--muted)}
+.verdict h5{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}
+.verdict ol,.verdict ul{padding-left:18px;font-size:13px;line-height:1.55;color:#dbe6fb}
+.votes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.vote{padding:10px;border-radius:12px;background:rgba(4,10,24,.55);border:1px solid var(--line);font-size:12px;line-height:1.4}
+.vote .vtop{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.vote .vtop .vt{white-space:nowrap}
+.vote .vtop .mini{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:9px;font-weight:800;background:var(--c)}
+.vote .bar{height:4px;border-radius:4px;background:rgba(255,255,255,.08);margin:6px 0 4px;overflow:hidden}
+.vote .bar i{display:block;height:100%;background:var(--c)}
+.vote .cond{color:var(--muted)}
+.vactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{font-size:13px;font-weight:700;padding:10px 14px;border-radius:12px;border:1px solid var(--line2);background:rgba(20,40,80,.55)}
+.btn.pri{background:linear-gradient(135deg,#1d4ed8,#38bdf8);border:0;box-shadow:0 0 18px rgba(56,189,248,.35)}
+.btn.gold{background:linear-gradient(135deg,#b7791f,#ffcf5c);color:#1a1205;border:0}
+.btn:disabled{opacity:.5;cursor:default}
+
+/* brief screen */
+.brief{max-width:860px;margin:10px auto 0;padding:22px}
+.brief h1{font-size:28px;letter-spacing:-.5px}
+.brief .lede{color:var(--muted);margin-top:6px;line-height:1.5;font-size:15px}
+.field{margin-top:16px}
+.field label{display:block;font-size:11px;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted);margin-bottom:7px;font-weight:700}
+.field textarea,.field input,.field select{width:100%;border-radius:12px;border:1px solid var(--line2);background:rgba(4,10,24,.65);padding:12px 14px;font-size:15px;line-height:1.45;outline:none}
+.field textarea:focus,.field input:focus{border-color:var(--cyan)}
+.field textarea{resize:vertical;min-height:96px}
+.optrows{display:flex;flex-direction:column;gap:8px}
+.optrow{display:flex;gap:8px;align-items:center}
+.optrow b{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:rgba(92,200,255,.14);color:var(--cyan);font-size:13px}
+.hint{font-size:12px;color:var(--dim);margin-top:6px}
+.bench{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pick{display:flex;gap:9px;align-items:center;padding:9px;border-radius:12px;border:1px solid var(--line);background:rgba(4,10,24,.45);text-align:left}
+.pick .mini{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:var(--c);opacity:.45}
+.pick .pt{font-size:12px;line-height:1.3;color:var(--muted)}
+.pick .pt b{display:block;color:var(--text);font-size:13px}
+.pick.on{border-color:var(--c);background:color-mix(in srgb, var(--c) 10%, transparent)}
+.pick.on .mini{opacity:1}
+.examples{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ex{font-size:12px;padding:6px 10px;border-radius:999px;border:1px dashed var(--line2);color:var(--muted)}
+.ex:hover{color:var(--cyan);border-color:var(--cyan)}
+.go{display:flex;gap:10px;align-items:center;margin-top:20px;flex-wrap:wrap}
+.go .btn.pri{font-size:15px;padding:13px 20px}
+.disc{font-size:11.5px;color:var(--dim);line-height:1.5;margin-top:18px;text-align:center}
+
+/* working / paste */
+.work{max-width:760px;margin:30px auto 0;padding:26px;text-align:center}
+.spin{width:120px;height:120px;margin:6px auto 16px;border-radius:50%;border:2px solid rgba(92,200,255,.15);border-top-color:var(--cyan);animation:spin 1.1s linear infinite;position:relative}
+.spin::after{content:'';position:absolute;inset:16px;border-radius:50%;border:2px solid rgba(255,207,92,.15);border-bottom-color:var(--gold);animation:spin 1.6s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.work h2{font-size:20px}
+.work p{color:var(--muted);margin-top:8px;line-height:1.5}
+.steps{text-align:left;display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.step{display:flex;gap:12px;align-items:flex-start}
+.step .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(92,200,255,.14);color:var(--cyan);font-weight:800;font-size:13px}
+.step .b{flex:1;min-width:0}
+.step .b p{margin:0 0 8px;color:var(--text);text-align:left}
+.step textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--line2);background:rgba(4,10,24,.65);padding:12px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+.err{color:var(--red);font-size:13px;margin-top:10px;line-height:1.5}
+.ok{color:var(--green);font-size:13px;margin-top:8px}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(2,6,16,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal.open{display:flex}
+.sheet{width:100%;max-width:520px;max-height:86dvh;overflow:auto;padding:20px}
+.sheet h3{font-size:17px;margin-bottom:4px}
+.sheet .x{float:right;font-size:20px;color:var(--muted)}
+.hist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.hrow{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);text-align:left;width:100%}
+.hrow:hover{border-color:var(--cyan)}
+.hrow .ht{flex:1;min-width:0}
+.hrow .ht b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow .ht span{font-size:12px;color:var(--muted)}
+.hrow .del{color:var(--dim);font-size:16px;padding:4px 8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:#0f2148;border:1px solid var(--line2);padding:10px 16px;border-radius:12px;font-size:13px;transition:.25s;z-index:60;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+[hidden]{display:none !important}
+
+@media (max-width: 960px){
+  .room{grid-template-columns:1fr}
+  .side{position:static;max-height:none}
+}
+@media (max-width: 600px){
+  .wrap{padding:10px 12px 30px}
+  .brand small{display:none}
+  .stages{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:12px -12px 8px;padding:0 12px}
+  .stages::-webkit-scrollbar{display:none}
+  .table{height:250px}
+  .seat{width:56px}
+  .av{width:42px;height:42px;font-size:13px}
+  .seat .nm{display:none}
+  .seat.talk .nm{display:block;font-size:10px;padding:2px 6px;position:absolute;top:100%;margin-top:4px}
+  .seat .vt{font-size:8px;padding:1px 3px;white-space:nowrap;letter-spacing:0}
+  .av{width:38px;height:38px;font-size:12px}
+  .caption .say{font-size:16px}
+  .speeds{margin-left:0}
+  .brief{padding:16px}
+  .brief h1{font-size:23px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" id="backLink" href="../index.html">← My Apps</a>
+    <a class="brand" href="#" id="homeBrand">
+      <span class="logo">BR</span>
+      <span><b>BOARD ROOM</b><small>Your AI advisory board debates your decision</small></span>
+    </a>
+    <span class="hspace"></span>
+    <span class="engine" id="engineTag"><i></i><span>…</span></span>
+    <button class="hbtn" id="newBtn">＋ New brief</button>
+    <button class="hbtn" id="histBtn">History</button>
+    <button class="hbtn" id="setBtn" title="Settings">⚙︎</button>
+  </header>
+
+  <nav class="stages" id="stages"></nav>
+
+  <!-- BRIEF -->
+  <section id="briefView" class="card brief">
+    <h1>Put a decision in front of the board.</h1>
+    <p class="lede">Seven simulated advisors read your brief, give opening takes, find where they disagree, argue it out, vote, and hand you a verdict with conditions and next steps.</p>
+
+    <div class="field">
+      <label for="q">The decision</label>
+      <textarea id="q" placeholder="e.g. Should I launch a paid inner-circle tier for my fitness community?"></textarea>
+      <div class="examples" id="examples"></div>
+    </div>
+    <div class="field">
+      <label for="ctx">Context &amp; numbers <span style="text-transform:none;letter-spacing:0;color:var(--dim)">(optional, but the more real numbers, the sharper the debate)</span></label>
+      <textarea id="ctx" placeholder="Revenue, customers, margins, cash, team, timeline, what you've tried, constraints…"></textarea>
+    </div>
+    <div class="field">
+      <label>Options on the table <span style="text-transform:none;letter-spacing:0;color:var(--dim)">(optional, leave blank and the chair will frame them)</span></label>
+      <div class="optrows" id="optRows"></div>
+    </div>
+    <div class="field">
+      <label>Who's at the table <span id="seatCount" style="text-transform:none;letter-spacing:0;color:var(--dim)"></span></label>
+      <div class="bench" id="bench"></div>
+    </div>
+    <div class="go">
+      <button class="btn pri" id="convene">Convene the board →</button>
+      <button class="btn" id="sampleBtn">Watch a sample session</button>
+    </div>
+    <div class="err" id="briefErr" hidden></div>
+    <p class="disc">Simulated advisors built from each person's public work (books, letters, essays, talks). They are not the people, do not speak for them, and are not affiliated with this app. Not financial, legal or tax advice.</p>
+  </section>
+
+  <!-- WORKING -->
+  <section id="workView" class="card work" hidden>
+    <div class="spin"></div>
+    <h2 id="workTitle">The board is in session…</h2>
+    <p id="workSub">Reading your brief and drafting the debate. This usually takes 30–90 seconds.</p>
+    <div class="go" style="justify-content:center"><button class="btn" id="cancelWork">Cancel</button></div>
+  </section>
+
+  <!-- FREE PATH: copy prompt / paste reply -->
+  <section id="pasteView" class="card work" hidden>
+    <h2>Run it free with your Claude app</h2>
+    <p>No API key needed. Your free Claude account writes the debate, and this app plays it.</p>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><div class="b"><p>Copy the board's prompt (your brief is already inside it).</p><button class="btn pri" id="copyPrompt">Copy prompt</button> <span class="ok" id="copied" hidden>Copied ✓</span></div></div>
+      <div class="step"><span class="n">2</span><div class="b"><p>Open Claude, paste it, and send. <a href="https://claude.ai/new" target="_blank" rel="noopener">Open claude.ai ↗</a></p></div></div>
+      <div class="step"><span class="n">3</span><div class="b"><p>Copy Claude's whole reply and paste it here.</p><textarea id="pasteBox" placeholder='Paste the reply that starts with {"chair": …'></textarea>
+        <div class="go" style="margin-top:10px"><button class="btn pri" id="playPasted">Play the session →</button><button class="btn" id="pasteBack">Back to brief</button></div>
+        <div class="err" id="pasteErr" hidden></div></div></div>
+    </div>
+    <p class="hint" style="margin-top:16px">Want it to run right here instead? Add an Anthropic API key in ⚙︎ Settings (a key you saved in Marrow or JARVIS is picked up automatically).</p>
+  </section>
+
+  <!-- ROOM -->
+  <section id="roomView" class="room" hidden>
+    <div>
+      <div class="card stage">
+        <div class="table" id="table"><div class="oval"></div><div class="chairmark" id="chairmark">◆ Chair</div></div>
+        <div class="caption" id="caption"><div class="who" id="who"></div><div class="say" id="say"></div><div class="sub" id="sub"></div></div>
+        <div class="progress"><i id="prog"></i></div>
+        <div class="controls">
+          <button class="cbtn" id="prevBtn" title="Previous line">⏮</button>
+          <button class="cbtn main" id="playBtn" title="Play / pause">▶</button>
+          <button class="cbtn" id="nextBtn" title="Next line">⏭</button>
+          <button class="btn" id="skipStage" style="padding:8px 12px">Skip ahead ⇥</button>
+          <span class="upnext" id="upnext"></span>
+          <div class="speeds" id="speeds"></div>
+          <button class="tgl" id="voiceBtn" title="Read lines aloud">🔊 Voice</button>
+        </div>
+      </div>
+      <div id="verdictBox"></div>
+    </div>
+    <aside class="card side" id="side">
+      <h4>Chair's reading</h4>
+      <div class="reading" id="reading"></div>
+      <h4>Options</h4>
+      <div class="opts" id="opts"></div>
+      <h4>Key points</h4>
+      <ul class="kp" id="kp"></ul>
+      <h4>Transcript</h4>
+      <div class="tr" id="tr"><div class="empty">Lines appear here as the board talks.</div></div>
+    </aside>
+  </section>
+
+  <p class="disc" id="roomDisc" hidden>Simulated advisors built from each person's public work. They are not the people and do not speak for them.</p>
+</div>
+
+<!-- SETTINGS -->
+<div class="modal" id="setModal"><div class="card sheet">
+  <button class="x" data-close>×</button>
+  <h3>Settings</h3>
+  <p class="hint" style="font-size:13px">How the board's debate gets written.</p>
+  <div class="field"><label>Engine</label><div id="engineInfo" style="font-size:14px;line-height:1.5"></div></div>
+  <div class="field" id="keyField">
+    <label for="key">Anthropic API key (optional)</label>
+    <input id="key" type="password" placeholder="sk-ant-…" autocomplete="off">
+    <div class="hint">Stored only in this browser. Each session costs a few cents. Leave empty to use the free copy-and-paste path through your Claude app.</div>
+  </div>
+  <div class="field" id="modelField">
+    <label for="model">Model</label>
+    <select id="model">
+      <option value="claude-opus-5-5">Claude Opus 5.5: sharpest debate (default)</option>
+      <option value="claude-sonnet-5-5">Claude Sonnet 5.5: faster, cheaper</option>
+      <option value="claude-haiku-5-5">Claude Haiku 5.5: fastest, cheapest</option>
+    </select>
+  </div>
+  <div class="go"><button class="btn pri" id="saveSet">Save</button><button class="btn" id="clearKey">Remove key</button></div>
+  <div class="ok" id="setMsg" hidden></div>
+</div></div>
+
+<!-- HISTORY -->
+<div class="modal" id="histModal"><div class="card sheet">
+  <button class="x" data-close>×</button>
+  <h3>Past sessions</h3>
+  <p class="hint" style="font-size:13px">Saved in this browser.</p>
+  <div class="hist" id="hist"></div>
+  <div class="go"><button class="btn" id="exportAll">Export all as Markdown</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= ADVISORS =================
+   Each seat is a simulation built from the person's public work. The lens is what the
+   model is told to apply; the app never claims these are the real people. */
+const BENCH = [
+  { id:'bezos',   name:'Jeff Bezos',      first:'Jeff',    ini:'JB', c:'#f59e0b', tag:'Customer obsession · long term',
+    lens:"Amazon shareholder letters: customer obsession over competitor focus; long-term thinking and willingness to be misunderstood; one-way vs two-way door decisions; decide with ~70% of the information; flywheels; 'Day 1' mentality; disagree and commit." },
+  { id:'graham',  name:'Paul Graham',     first:'Paul',    ini:'PG', c:'#22d3ee', tag:'Make something people want',
+    lens:"His essays: make something people want; do things that don't scale; talk to users; weekly growth rate as the compass; default alive vs default dead; ramen profitability; a small number of users who love you beats many who like you." },
+  { id:'hormozi', name:'Alex Hormozi',    first:'Alex',    ini:'AH', c:'#ef4444', tag:'Offers · pricing · LTV',
+    lens:"$100M Offers and $100M Leads: the value equation (dream outcome × perceived likelihood ÷ time delay × effort); grand-slam offers; price on value, not cost; LTV to CAC; honest scarcity and urgency; volume of outreach; more, better, new." },
+  { id:'garyv',   name:'Gary Vaynerchuk', first:'Gary',    ini:'GV', c:'#a855f7', tag:'Attention · content · patience',
+    lens:"His books and talks: attention is the asset; document, don't create; jab, jab, jab, right hook; platform-native content; macro patience, micro speed; self-awareness; brand built over years beats short-term extraction." },
+  { id:'martell', name:'Dan Martell',     first:'Dan',     ini:'DM', c:'#10b981', tag:'Buy back your time · systems',
+    lens:"Buy Back Your Time: buyback rate; the DRIP matrix (delegate, replace, invest, produce); camcorder method for SOPs; the replacement ladder; recurring revenue and systems over founder heroics." },
+  { id:'wickman', name:'Gino Wickman',    first:'Gino',    ini:'GW', c:'#3b82f6', tag:'EOS · traction · focus',
+    lens:"Traction (EOS): vision/traction organizer; 90-day Rocks; a weekly scorecard of 5–15 numbers; right people, right seats; Visionary vs Integrator; IDS (identify, discuss, solve); focus means saying no." },
+  { id:'buffett', name:'Warren Buffett',  first:'Warren',  ini:'WB', c:'#eab308', tag:'Moats · margin of safety',
+    lens:"Berkshire Hathaway letters: durable competitive advantage (moat); pricing power; margin of safety; circle of competence; avoid leverage that can wipe you out; reputation is irreplaceable; think like an owner; rule #1, don't lose money." },
+  { id:'munger',  name:'Charlie Munger',  first:'Charlie', ini:'CM', c:'#94a3b8', tag:'Inversion · incentives',
+    lens:"His talks and Poor Charlie's Almanack: invert (what would guarantee failure?); show me the incentive and I'll show you the outcome; avoid stupidity before seeking brilliance; a latticework of mental models; patience." },
+  { id:'blakely', name:'Sara Blakely',    first:'Sara',    ini:'SB', c:'#ec4899', tag:'Bootstrap · scrappy',
+    lens:"Her public talks on building Spanx: bootstrap and keep ownership; reframe failure as not trying; prototype cheaply; sell it yourself first; protect a young idea until it has momentum." },
+  { id:'naval',   name:'Naval Ravikant',  first:'Naval',   ini:'NR', c:'#14b8a6', tag:'Leverage · specific knowledge',
+    lens:"His essays and podcast: specific knowledge; leverage from code, media, capital and labor; play long-term games with long-term people; productize yourself; seek wealth, not money or status." },
+];
+const DEFAULT_SEATS = ['bezos','graham','hormozi','garyv','martell','wickman','buffett'];
+const byId = id => BENCH.find(a => a.id === id);
+
+const STAGES = [
+  { id:'brief',    label:'Brief' },
+  { id:'openings', label:'Openings' },
+  { id:'fault',    label:'Fault lines' },
+  { id:'debate',   label:'Debate' },
+  { id:'vote',     label:'Vote' },
+  { id:'verdict',  label:'Verdict' },
+];
+
+const EXAMPLES = [
+  { t:'Paid tier for my community', q:'Should I launch a paid tier for my fitness community, and which one?',
+    ctx:'400 active members. Free Discord plus a $19/mo app, about $9k/mo revenue, 70% margin. Solo founder with one part-time editor. Members keep asking for coaching and meetups. I live in Austin.',
+    opts:['$49/mo premium membership with weekly group coaching','$3,000/yr inner circle, capped at 120 seats, two in-person events in Austin','Stay free and sell sponsorships'] },
+  { t:'Quit my job to go full-time?', q:'Should I quit my job to go full-time on my side business?',
+    ctx:'Side business makes $4k/mo after 14 months, growing ~6%/mo. Day job pays $95k. 7 months of savings. No kids, partner works.',
+    opts:['Quit now','Quit at $8k/mo','Go 4 days a week at work and negotiate a sabbatical'] },
+  { t:'Raise prices 40%?', q:'Should I raise prices 40% on my agency retainers?',
+    ctx:'Marketing agency, 22 clients at $2,500/mo average, churn 3%/mo, team of 6, fully booked, 60-day waitlist.',
+    opts:[] },
+];
+
+/* ================= STATE ================= */
+const $ = s => document.querySelector(s);
+const LS = { key:'boardroom.apikey', model:'boardroom.model', seats:'boardroom.seats', sessions:'boardroom.sessions', speed:'boardroom.speed', voice:'boardroom.voice', draft:'boardroom.draft' };
+const lsGet = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+const lsSet = (k,v) => { try { localStorage.setItem(k,v); } catch(e){} };
+const lsDel = k => { try { localStorage.removeItem(k); } catch(e){} };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const engine = { inClaude: false, sample: null, ctl: null };
+try { engine.inClaude = !!(window.claude && typeof window.claude.use === 'function'); } catch(e){}
+
+let seats = (() => { try { const s = JSON.parse(lsGet(LS.seats) || 'null'); if (Array.isArray(s) && s.length >= 3) return s.filter(byId); } catch(e){} return DEFAULT_SEATS.slice(); })();
+let session = null;      // { id, ts, title, brief, seats, script }
+let beats = [];
+let idx = -1;
+let playing = false;
+let timer = null, typer = null;
+let speed = parseFloat(lsGet(LS.speed)) || 1;
+let voiceOn = lsGet(LS.voice) === '1';
+let pendingPrompt = '';
+let pendingBrief = null;
+
+// A key saved by Marrow or JARVIS on the same site is reused.
+function apiKey(){ return lsGet(LS.key) || lsGet('marrowAnthropicKey') || lsGet('jarvis.apikey') || ''; }
+function model(){ return lsGet(LS.model) || 'claude-opus-5-5'; }
+function engineMode(){ return engine.sample ? 'claude' : (apiKey() ? 'api' : 'free'); }
+
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200); }
+
+function refreshEngine(){
+  const m = engineMode(), tag = $('#engineTag');
+  tag.classList.toggle('on', m !== 'free');
+  tag.querySelector('span').textContent = m === 'claude' ? 'CLAUDE ACCOUNT' : m === 'api' ? 'API KEY' : 'FREE MODE';
+  $('#engineInfo').innerHTML = m === 'claude'
+    ? 'Running inside Claude: sessions use your Claude account. No key needed.'
+    : m === 'api' ? 'Using your Anthropic API key. Sessions run right here.'
+    : 'Free mode: the app hands you a prompt to paste into your Claude app, then plays the reply.';
+  $('#keyField').hidden = $('#modelField').hidden = m === 'claude';
+}
+
+/* ================= BRIEF SCREEN ================= */
+function renderBench(){
+  $('#bench').innerHTML = BENCH.map(a => `
+    <button class="pick${seats.includes(a.id) ? ' on' : ''}" data-id="${a.id}" style="--c:${a.c}">
+      <span class="mini">${a.ini}</span><span class="pt"><b>${esc(a.name)}</b>${esc(a.tag)}</span>
+    </button>`).join('');
+  $('#seatCount').textContent = `(${seats.length} seated · pick 3–7)`;
+}
+$('#bench').addEventListener('click', e => {
+  const b = e.target.closest('.pick'); if (!b) return;
+  const id = b.dataset.id;
+  if (seats.includes(id)) { if (seats.length <= 3) return toast('Keep at least 3 at the table.'); seats = seats.filter(s => s !== id); }
+  else { if (seats.length >= 7) return toast('The table seats 7. Remove someone first.'); seats.push(id); }
+  seats = BENCH.map(a => a.id).filter(i => seats.includes(i));
+  lsSet(LS.seats, JSON.stringify(seats));
+  renderBench();
+});
+
+function renderOptRows(vals){
+  vals = vals || [];
+  $('#optRows').innerHTML = ['A','B','C','D'].map((L,i) =>
+    `<div class="optrow"><b>${L}</b><input data-opt="${i}" placeholder="${i < 2 ? 'Option ' + L : 'Option ' + L + ' (optional)'}" value="${esc(vals[i] || '')}"></div>`).join('');
+}
+function renderExamples(){
+  $('#examples').innerHTML = EXAMPLES.map((x,i) => `<button class="ex" data-ex="${i}">${esc(x.t)}</button>`).join('');
+}
+$('#examples').addEventListener('click', e => {
+  const b = e.target.closest('.ex'); if (!b) return;
+  const x = EXAMPLES[+b.dataset.ex];
+  $('#q').value = x.q; $('#ctx').value = x.ctx; renderOptRows(x.opts); saveDraft();
+});
+function readBrief(){
+  return {
+    q: $('#q').value.trim(),
+    ctx: $('#ctx').value.trim(),
+    opts: [...document.querySelectorAll('[data-opt]')].map(i => i.value.trim()).filter(Boolean),
+  };
+}
+function saveDraft(){ lsSet(LS.draft, JSON.stringify(readBrief())); }
+['#q','#ctx'].forEach(s => $(s).addEventListener('input', saveDraft));
+$('#optRows').addEventListener('input', saveDraft);
+
+/* ================= PROMPT ================= */
+function buildSystem(seatIds){
+  const roster = seatIds.map(id => { const a = byId(id); return `- id "${a.id}": ${a.name}. Lens, from ${a.lens}`; }).join('\n');
+  const n = seatIds.length;
+  return `You are the producer of BOARD ROOM, a simulated advisory-board session about one real decision.
+
+THE TABLE (${n} seats). Each seat is a simulation built only from that person's public work:
+${roster}
+
+HOW THE SEATS TALK
+- Each seat applies its own documented principles to THIS user's specifics and numbers. Generic advice is a failure.
+- First person, spoken, punchy: 1–3 sentences, at most 45 words per line. Use first names when addressing each other.
+- Seats genuinely disagree where their philosophies differ. No polite consensus. Push on numbers, risks and assumptions.
+- Give concrete thresholds, prices, dates and conditions ("only if 40 seats pre-sell by March").
+- Never invent quotes, anecdotes, biographical facts or private opinions, and never claim to be the real person. Reference ideas, not fabricated stories.
+- If the brief is missing a number that matters, a seat may name the assumption it is making.
+
+SESSION STRUCTURE
+1. chair.reading: one or two sentences naming the real question underneath the brief.
+2. options: use the user's options as A, B, C, D in order. If none were given, frame 2–3 distinct options yourself.
+3. key_points: 3–5 short facts from the brief that will decide this.
+4. openings: exactly one per seat, in table order. Each states which option it leans to and why.
+5. fault_lines: 2–3 genuine disagreements. Each has a title and the seats on each side.
+6. debate: 10–14 lines. Every seat speaks at least once. Each line answers a specific earlier point ("to" = the seat it answers, or null). Build toward resolution: later lines should sharpen conditions, not repeat openings.
+7. votes: exactly one per seat. vote is "YES" (backs an option outright), "YES_IF" (backs it with a condition) or "NO" (rejects the leading option). backs is the option letter. conviction 1–10.
+8. verdict: the board's decision, the tally, conditions, kill criteria, next steps for this week, and the biggest risk.
+
+OUTPUT
+Reply with ONLY one JSON object. No prose before or after it, no markdown, no code fences. Use these keys exactly:
+{
+  "chair": { "reading": "string" },
+  "options": [ { "id": "A", "label": "short label" } ],
+  "key_points": [ "string" ],
+  "openings": [ { "seat": "seat id", "backs": "A", "line": "string" } ],
+  "fault_lines": [ { "title": "string", "sides": [ { "seat": "seat id", "position": "short string" } ] } ],
+  "debate": [ { "seat": "seat id", "to": "seat id or null", "line": "string" } ],
+  "votes": [ { "seat": "seat id", "vote": "YES | YES_IF | NO", "backs": "A", "conviction": 8, "condition": "string or empty" } ],
+  "verdict": { "decision": "one sentence", "backs": "A", "tally": "e.g. 5 of 7 back B", "conditions": [ "string" ], "kill_criteria": [ "string" ], "next_steps": [ "string", "string", "string" ], "biggest_risk": "string" }
+}
+Seat ids must be exactly: ${seatIds.map(s => '"' + s + '"').join(', ')}.`;
+}
+function buildUser(b){
+  let s = `DECISION: ${b.q}`;
+  if (b.ctx) s += `\n\nCONTEXT:\n${b.ctx}`;
+  if (b.opts.length) s += `\n\nOPTIONS:\n` + b.opts.map((o,i) => `${'ABCD'[i]}) ${o}`).join('\n');
+  else s += `\n\nOPTIONS: none given. Frame them.`;
+  return s + `\n\nRun the session.`;
+}
+
+/* ================= ENGINES ================= */
+async function runApi(system, user, onText, signal){
+  const body = { model: model(), max_tokens: 16000, stream: true, output_config: { effort: 'medium' }, fallbacks: 'default', system, messages: [{ role:'user', content:user }] };
+  const send = async (withFallback) => {
+    const b = Object.assign({}, body);
+    const headers = { 'content-type':'application/json', 'x-api-key': apiKey(), 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true' };
+    if (withFallback) headers['anthropic-beta'] = 'server-side-fallback-2026-07-01'; else delete b.fallbacks;
+    return fetch('https://api.anthropic.com/v1/messages', { method:'POST', headers, body: JSON.stringify(b), signal });
+  };
+  let res = await send(true);
+  if (res.status === 400) {
+    const t = await res.text();
+    if (/fallback|beta/i.test(t)) res = await send(false);
+    else throw new Error(apiErr(400, t));
+  }
+  if (!res.ok) throw new Error(apiErr(res.status, await res.text()));
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  let buf = '', text = '', stop = null;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream:true });
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (!line.startsWith('data:')) continue;
+      let ev; try { ev = JSON.parse(line.slice(5)); } catch(e){ continue; }
+      if (ev.type === 'content_block_delta' && ev.delta && ev.delta.type === 'text_delta') { text += ev.delta.text; onText(text); }
+      else if (ev.type === 'message_delta' && ev.delta) stop = ev.delta.stop_reason || stop;
+      else if (ev.type === 'error') throw new Error((ev.error && ev.error.message) || 'Stream error.');
+    }
+  }
+  if (stop === 'refusal') throw new Error('Claude declined this brief. Try rewording it.');
+  if (stop === 'max_tokens' && !text.trim().endsWith('}')) throw new Error('The session ran long and was cut off. Try fewer seats or a shorter brief.');
+  return text;
+}
+function apiErr(status, body){
+  let m = ''; try { m = JSON.parse(body).error.message; } catch(e){ m = body.slice(0, 200); }
+  if (status === 401) return 'That API key was rejected. Check it in ⚙︎ Settings.';
+  if (status === 429) return 'Rate limited. Wait a moment, then try again.';
+  if (status === 529 || status === 503) return 'Claude is overloaded right now. Try again in a minute.';
+  if (status === 400 && /credit/i.test(m)) return 'Your Anthropic account is out of credit. Add credit, or use the free path (remove the key in ⚙︎).';
+  return `Claude API error ${status}: ${m}`;
+}
+async function runSample(system, user, onText, signal){
+  const r = await engine.sample([{ role:'user', content: system + '\n\n---\n\n' + user }], { cache:false, signal, onText: ({ text }) => onText(text) });
+  return r.text;
+}
+
+/* ================= PARSE ================= */
+function parseScript(raw, seatIds){
+  let s = String(raw || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
+  const a = s.indexOf('{'), b = s.lastIndexOf('}');
+  if (a < 0 || b <= a) throw new Error("That doesn't look like the board's reply. Copy Claude's whole answer, starting at the first {.");
+  s = s.slice(a, b + 1);
+  let j;
+  try { j = JSON.parse(s); }
+  catch(e){
+    try { j = JSON.parse(s.replace(/,\s*([}\]])/g, '$1').replace(/[“”]/g, '"')); }
+    catch(e2){ throw new Error("Couldn't read the reply (it may be cut off). Copy the entire answer and paste again."); }
+  }
+  const seatOf = v => {
+    if (!v) return null;
+    const k = String(v).toLowerCase().trim();
+    const hit = seatIds.find(id => id === k) || seatIds.find(id => { const a = byId(id); return a.name.toLowerCase() === k || a.first.toLowerCase() === k || k.includes(a.first.toLowerCase()) || k.includes(a.name.split(' ').pop().toLowerCase()); });
+    return hit || null;
+  };
+  const arr = x => Array.isArray(x) ? x : [];
+  const letter = x => { const m = String(x || '').toUpperCase().match(/[A-D]/); return m ? m[0] : ''; };
+  const out = {
+    reading: (j.chair && j.chair.reading) || j.reading || '',
+    options: arr(j.options).map((o,i) => ({ id: letter(o.id) || 'ABCD'[i], label: String(o.label || o.text || o) })).slice(0, 4),
+    keyPoints: arr(j.key_points).map(String).slice(0, 6),
+    openings: arr(j.openings).map(o => ({ seat: seatOf(o.seat), backs: letter(o.backs), line: String(o.line || '') })).filter(o => o.seat && o.line),
+    faults: arr(j.fault_lines).map(f => ({ title: String(f.title || ''), sides: arr(f.sides).map(x => ({ seat: seatOf(x.seat), position: String(x.position || '') })).filter(x => x.seat) })).filter(f => f.title),
+    debate: arr(j.debate).map(d => ({ seat: seatOf(d.seat), to: seatOf(d.to), line: String(d.line || '') })).filter(d => d.seat && d.line),
+    votes: arr(j.votes).map(v => {
+      const raw = String(v.vote || '').toUpperCase().replace(/[\s-]+/g, '_');
+      return { seat: seatOf(v.seat), vote: raw.startsWith('YES_IF') || raw === 'IF' ? 'YES_IF' : raw.startsWith('NO') ? 'NO' : 'YES', backs: letter(v.backs), conviction: Math.max(1, Math.min(10, Math.round(+v.conviction || 5))), condition: String(v.condition || '') };
+    }).filter(v => v.seat),
+    verdict: Object.assign({ decision:'', backs:'', tally:'', conditions:[], kill_criteria:[], next_steps:[], biggest_risk:'' }, j.verdict || {}),
+  };
+  ['conditions','kill_criteria','next_steps'].forEach(k => out.verdict[k] = arr(out.verdict[k]).map(String));
+  out.verdict.backs = letter(out.verdict.backs);
+  if (!out.openings.length && !out.debate.length) throw new Error("The reply had no debate in it. Try running it again.");
+  return out;
+}
+
+/* ================= FLOW ================= */
+function show(view){
+  ['briefView','workView','pasteView','roomView'].forEach(v => $('#' + v).hidden = v !== view);
+  $('#roomDisc').hidden = view !== 'roomView';
+  if (view !== 'roomView') { pause(); stopVoice(); }
+  renderStages();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+$('#convene').addEventListener('click', async () => {
+  const b = readBrief(), err = $('#briefErr');
+  err.hidden = true;
+  if (b.q.length < 8) { err.textContent = 'Describe the decision in a sentence or two first.'; err.hidden = false; return; }
+  if (seats.length < 3) { err.textContent = 'Seat at least 3 advisors.'; err.hidden = false; return; }
+  const seatIds = seats.slice();
+  const system = buildSystem(seatIds), user = buildUser(b);
+  pendingBrief = { brief: b, seats: seatIds };
+  const mode = engineMode();
+  if (mode === 'free') {
+    pendingPrompt = system + '\n\n---\n\n' + user;
+    $('#pasteBox').value = ''; $('#pasteErr').hidden = true; $('#copied').hidden = true;
+    show('pasteView');
+    return;
+  }
+  show('workView');
+  $('#workTitle').textContent = 'The board is in session…';
+  $('#workSub').textContent = 'Reading your brief and drafting the debate. This usually takes 30–90 seconds.';
+  engine.ctl = new AbortController();
+  try {
+    const onText = t => {
+      const n = (t.match(/"line"\s*:/g) || []).length;
+      $('#workSub').textContent = n ? `${n} line${n === 1 ? '' : 's'} drafted…` : 'Reading your brief…';
+    };
+    const raw = mode === 'claude' ? await runSample(system, user, onText, engine.ctl.signal) : await runApi(system, user, onText, engine.ctl.signal);
+    startSession(pendingBrief.brief, seatIds, parseScript(raw, seatIds));
+  } catch(e) {
+    if (e && (e.name === 'AbortError' || e.code === 'cancelled')) { show('briefView'); return; }
+    show('briefView');
+    err.textContent = sampleErr(e) || (e && e.message) || 'Something went wrong.';
+    err.hidden = false;
+  } finally { engine.ctl = null; }
+});
+function sampleErr(e){
+  switch (e && e.code) {
+    case 'not_granted': return 'Claude access was declined for this page.';
+    case 'rate_limited': return e.reason === 'usage_limit' ? 'You have reached your Claude usage limit. Try again later.' : 'Too many requests. Wait a moment and try again.';
+    case 'refused': return 'Claude declined this brief. Try rewording it.';
+    case 'prompt_too_large': return 'The brief is too long. Trim the context.';
+    case 'upstream_error': return 'Connection hiccup. Try again.';
+  }
+  return '';
+}
+$('#cancelWork').addEventListener('click', () => { if (engine.ctl) engine.ctl.abort(); show('briefView'); });
+
+$('#copyPrompt').addEventListener('click', async () => {
+  const ok = await copyText(pendingPrompt);
+  $('#copied').hidden = !ok;
+  if (!ok) toast('Copy failed. Long-press to select instead.');
+});
+$('#playPasted').addEventListener('click', () => {
+  const e = $('#pasteErr'); e.hidden = true;
+  try { startSession(pendingBrief.brief, pendingBrief.seats, parseScript($('#pasteBox').value, pendingBrief.seats)); }
+  catch(x) { e.textContent = x.message; e.hidden = false; }
+});
+$('#pasteBack').addEventListener('click', () => show('briefView'));
+$('#sampleBtn').addEventListener('click', () => {
+  const s = SAMPLE;
+  startSession(s.brief, s.seats, parseScript(JSON.stringify(s.script), s.seats), { save:false });
+});
+
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); return true; } catch(e){}
+  try {
+    const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok;
+  } catch(e){ return false; }
+}
+
+function startSession(brief, seatIds, script, opt){
+  opt = opt || {};
+  session = { id: 's' + Date.now(), ts: Date.now(), title: brief.q, brief, seats: seatIds, script };
+  if (opt.save !== false) saveSession(session);
+  openSession(session);
+}
+function openSession(s){
+  session = s;
+  beats = buildBeats(s.script, s.seats);
+  idx = -1;
+  layoutSeats(s.seats);
+  renderSide();
+  $('#tr').innerHTML = '';
+  $('#verdictBox').innerHTML = '';
+  show('roomView');
+  play();
+}
+
+/* ================= BEATS ================= */
+function buildBeats(sc, seatIds){
+  const B = [];
+  const optLabel = L => { const o = sc.options.find(x => x.id === L); return o ? `${L}: ${o.label}` : L; };
+  B.push({ stage:'brief', seat:null, text: sc.reading || 'The board is reading your brief.', sub: sc.options.length ? sc.options.map(o => `<b>${o.id}</b> ${esc(o.label)}`).join(' · ') : '' });
+  sc.openings.forEach(o => B.push({ stage:'openings', seat:o.seat, text:o.line, tag: o.backs ? 'leans ' + o.backs : '' }));
+  sc.faults.forEach((f,i) => B.push({ stage:'fault', seat:null, text:`Fault line ${i + 1}: ${f.title}`,
+    sub: f.sides.map(x => `<b>${esc(byId(x.seat).first)}</b>: ${esc(x.position)}`).join('<br>') }));
+  sc.debate.forEach(d => B.push({ stage:'debate', seat:d.seat, to:d.to, text:d.line }));
+  sc.votes.forEach(v => B.push({ stage:'vote', seat:v.seat, vote:v,
+    text: (v.vote === 'NO' ? 'No' : v.vote === 'YES_IF' ? 'Yes, if' : 'Yes') + (v.backs ? `: backs ${optLabel(v.backs)}` : '') + '.',
+    sub: (v.condition ? esc(v.condition) + ' · ' : '') + `conviction ${v.conviction}/10` }));
+  const vd = sc.verdict;
+  B.push({ stage:'verdict', seat:null, text: vd.decision || 'The board has reached a verdict.', sub: esc(vd.tally || '') });
+  return B;
+}
+
+/* ================= TABLE ================= */
+function layoutSeats(seatIds){
+  const t = $('#table');
+  t.querySelectorAll('.seat').forEach(n => n.remove());
+  const n = seatIds.length;
+  seatIds.forEach((id, i) => {
+    const a = byId(id);
+    // A shallow arc behind the table, evenly spread so name tags don't collide.
+    const f = n === 1 ? .5 : i / (n - 1);
+    const x = 8 + 84 * f, y = 60 - 40 * Math.sin(Math.PI * f);
+    const el = document.createElement('div');
+    el.className = 'seat'; el.dataset.seat = id;
+    el.style.cssText = `--c:${a.c};left:${x}%;top:${y}%`;
+    el.innerHTML = `<div class="av">${a.ini}</div><div class="nm">${esc(a.name)}</div><div class="vt"></div>`;
+    t.appendChild(el);
+  });
+}
+function setSpeaker(b){
+  document.querySelectorAll('.seat').forEach(s => { s.classList.toggle('talk', b && s.dataset.seat === b.seat); s.classList.toggle('target', b && s.dataset.seat === b.to); });
+  $('#chairmark').classList.toggle('talk', !!(b && !b.seat));
+}
+function paintVotes(upto){
+  document.querySelectorAll('.seat .vt').forEach(v => { v.className = 'vt'; v.textContent = ''; });
+  beats.slice(0, upto + 1).forEach(b => {
+    if (!b.vote) return;
+    const v = document.querySelector(`.seat[data-seat="${b.seat}"] .vt`); if (!v) return;
+    v.className = 'vt ' + (b.vote.vote === 'NO' ? 'no' : b.vote.vote === 'YES_IF' ? 'if' : 'yes');
+    v.textContent = (b.vote.vote === 'NO' ? 'NO' : b.vote.vote === 'YES_IF' ? 'YES, IF' : 'YES') + (b.vote.backs && b.vote.vote !== 'NO' ? ' · ' + b.vote.backs : '');
+  });
+}
+
+/* ================= PLAYER ================= */
+function stageOf(i){ return i < 0 ? 'brief' : beats[Math.min(i, beats.length - 1)].stage; }
+function renderStages(){
+  const inRoom = !$('#roomView').hidden;
+  const cur = inRoom ? stageOf(idx) : (!$('#briefView').hidden ? 'brief' : null);
+  const ci = STAGES.findIndex(s => s.id === cur);
+  $('#stages').innerHTML = STAGES.map((s,i) =>
+    `<button class="chip${i < ci ? ' done' : ''}${i === ci ? ' now' : ''}" data-stage="${s.id}" ${inRoom ? '' : 'disabled'}>${s.label}</button>`).join('');
+  const now = $('#stages .chip.now'); if (now && $('#stages').scrollWidth > $('#stages').clientWidth) now.scrollIntoView({ block:'nearest', inline:'center' });
+}
+$('#stages').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c || c.disabled) return;
+  const i = beats.findIndex(b => b.stage === c.dataset.stage);
+  if (i >= 0) goTo(i, true);
+});
+
+function beatMs(b){
+  const words = (b.text + ' ' + (b.sub ? b.sub.replace(/<[^>]+>/g, '') : '')).split(/\s+/).length;
+  return Math.max(2200, 900 + words * 260) / speed;
+}
+function goTo(i, keepPlaying){
+  clearTimeout(timer); clearInterval(typer); stopVoice();
+  idx = Math.max(0, Math.min(beats.length - 1, i));
+  const b = beats[idx];
+  $('#roomView').classList.toggle('playing', true);
+  setSpeaker(b);
+  paintVotes(idx);
+  const a = b.seat ? byId(b.seat) : null;
+  const to = b.to ? byId(b.to) : null;
+  $('#who').innerHTML = (a ? `<span style="color:${a.c}">${esc(a.name)}</span>` : '◆ The Chair') +
+    (to ? `<span class="to">→ ${esc(to.first)}</span>` : '') + (b.tag ? `<span class="to">${esc(b.tag)}</span>` : '');
+  $('#sub').innerHTML = b.sub || '';
+  typeLine(b.text);
+  syncTranscript();
+  renderStages();
+  const left = beats.length - 1 - idx;
+  $('#upnext').textContent = left ? `${left} line${left === 1 ? '' : 's'} up next` : 'End of session';
+  $('#prog').style.width = (100 * (idx + 1) / beats.length) + '%';
+  $('#prevBtn').disabled = idx <= 0; $('#nextBtn').disabled = idx >= beats.length - 1;
+  if (b.stage === 'verdict') renderVerdict();
+  if (keepPlaying !== false && playing) schedule();
+}
+function typeLine(text){
+  const el = $('#say');
+  const chars = [...text];
+  let n = 0;
+  const step = Math.max(1, Math.round(chars.length / (Math.min(1600, 22 * chars.length) / speed / 16)));
+  el.innerHTML = '<span class="cur"></span>';
+  typer = setInterval(() => {
+    n = Math.min(chars.length, n + step);
+    el.innerHTML = esc(chars.slice(0, n).join('')) + (n < chars.length ? '<span class="cur"></span>' : '');
+    if (n >= chars.length) clearInterval(typer);
+  }, 16);
+}
+function schedule(){
+  clearTimeout(timer);
+  const b = beats[idx];
+  if (idx >= beats.length - 1) { pause(); return; }
+  const next = () => { if (playing) goTo(idx + 1); };
+  if (voiceOn && speak(b, next)) { timer = setTimeout(next, beatMs(b) * 4); return; }
+  timer = setTimeout(next, beatMs(b));
+}
+function play(){
+  if (!beats.length) return;
+  if (idx >= beats.length - 1) idx = -1;
+  playing = true; $('#playBtn').textContent = '⏸';
+  goTo(idx + 1);
+}
+function pause(){
+  playing = false; clearTimeout(timer); stopVoice();
+  $('#playBtn').textContent = '▶';
+}
+$('#playBtn').addEventListener('click', () => playing ? pause() : (idx < 0 || idx >= beats.length - 1 ? play() : (playing = true, $('#playBtn').textContent = '⏸', schedule())));
+$('#nextBtn').addEventListener('click', () => goTo(idx + 1));
+$('#prevBtn').addEventListener('click', () => goTo(idx - 1));
+$('#skipStage').addEventListener('click', () => {
+  const cur = stageOf(idx);
+  const i = beats.findIndex((b, k) => k > idx && b.stage !== cur);
+  goTo(i >= 0 ? i : beats.length - 1);
+});
+function renderSpeeds(){
+  $('#speeds').innerHTML = [1, 1.6, 2.5].map(s => `<button class="spd${s === speed ? ' on' : ''}" data-s="${s}">${s}×</button>`).join('');
+}
+$('#speeds').addEventListener('click', e => {
+  const b = e.target.closest('.spd'); if (!b) return;
+  speed = +b.dataset.s; lsSet(LS.speed, String(speed)); renderSpeeds();
+  if (playing) schedule();
+});
+document.addEventListener('keydown', e => {
+  if ($('#roomView').hidden || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (e.key === ' ') { e.preventDefault(); $('#playBtn').click(); }
+  else if (e.key === 'ArrowRight') goTo(idx + 1);
+  else if (e.key === 'ArrowLeft') goTo(idx - 1);
+});
+
+/* voice: browser speech, a different voice pitch per seat */
+const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
+let speakToken = 0;
+function speak(b, done){
+  if (!synth) return false;
+  try {
+    const my = ++speakToken;
+    const u = new SpeechSynthesisUtterance(b.text);
+    const k = b.seat ? BENCH.findIndex(a => a.id === b.seat) : -1;
+    const voices = synth.getVoices().filter(v => /^en/i.test(v.lang));
+    if (voices.length) u.voice = voices[(k + 1) % voices.length];
+    u.pitch = k < 0 ? 1 : 0.8 + (k % 5) * 0.1;
+    u.rate = Math.min(2, 1.02 * speed);
+    u.onend = () => { if (my !== speakToken) return; clearTimeout(timer); timer = setTimeout(done, 350); };
+    synth.speak(u);
+    return true;
+  } catch(e){ return false; }
+}
+function stopVoice(){ speakToken++; try { synth && synth.cancel(); } catch(e){} }
+function renderVoice(){ $('#voiceBtn').classList.toggle('on', voiceOn); $('#voiceBtn').hidden = !synth; }
+$('#voiceBtn').addEventListener('click', () => {
+  voiceOn = !voiceOn; lsSet(LS.voice, voiceOn ? '1' : '0'); renderVoice();
+  if (!voiceOn) stopVoice();
+  if (playing) goTo(idx);
+});
+
+/* ================= SIDE PANEL ================= */
+function renderSide(){
+  const sc = session.script;
+  $('#reading').textContent = sc.reading || '—';
+  $('#opts').innerHTML = sc.options.length ? sc.options.map(o => `<div class="opt"><b>${o.id}</b><span>${esc(o.label)}</span></div>`).join('') : '<div class="empty">The chair framed none.</div>';
+  $('#kp').innerHTML = sc.keyPoints.length ? sc.keyPoints.map(k => `<li>${esc(k)}</li>`).join('') : '<li>—</li>';
+}
+function syncTranscript(){
+  const tr = $('#tr');
+  let html = '', last = null;
+  beats.slice(0, idx + 1).forEach((b, i) => {
+    if (b.stage !== last) { html += `<div class="rnd">${STAGES.find(s => s.id === b.stage).label}</div>`; last = b.stage; }
+    const a = b.seat ? byId(b.seat) : null;
+    html += `<button class="tl${i === idx ? ' now' : ''}" data-i="${i}" style="--c:${a ? a.c : '#1d4ed8'}">
+      <span class="mini">${a ? a.ini : '◆'}</span>
+      <span class="tx"><b>${a ? esc(a.name) : 'Chair'}${b.to ? ` <em>→ ${esc(byId(b.to).first)}</em>` : ''}${b.tag ? ` <em>· ${esc(b.tag)}</em>` : ''}</b>${esc(b.text)}</span></button>`;
+  });
+  tr.innerHTML = html || '<div class="empty">Lines appear here as the board talks.</div>';
+  const now = tr.querySelector('.tl.now');
+  const side = $('#side');
+  if (now && getComputedStyle(side).position === 'sticky') side.scrollTop = now.offsetTop - side.clientHeight / 2;
+}
+$('#tr').addEventListener('click', e => { const t = e.target.closest('.tl'); if (t) goTo(+t.dataset.i, true); });
+
+function renderVerdict(){
+  const sc = session.script, v = sc.verdict;
+  const list = (h, arr, tag) => arr.length ? `<h5>${h}</h5><${tag}>${arr.map(x => `<li>${esc(x)}</li>`).join('')}</${tag}>` : '';
+  const opt = sc.options.find(o => o.id === v.backs);
+  $('#verdictBox').innerHTML = `
+    <div class="verdict">
+      <div class="vh">◆ Verdict</div>
+      <div class="vd">${esc(v.decision)}</div>
+      <div class="tally">${esc(v.tally)}${opt ? ` · backs <b style="color:var(--text)">${opt.id}: ${esc(opt.label)}</b>` : ''}</div>
+      ${list('Conditions', v.conditions, 'ul')}
+      ${list('Kill it if', v.kill_criteria, 'ul')}
+      ${list('Next steps this week', v.next_steps, 'ol')}
+      ${v.biggest_risk ? `<h5>Biggest risk</h5><p style="font-size:13px;line-height:1.5;color:#dbe6fb">${esc(v.biggest_risk)}</p>` : ''}
+      <div class="votes">${sc.votes.map(x => { const a = byId(x.seat); return `
+        <div class="vote" style="--c:${a.c}">
+          <div class="vtop"><span class="mini">${a.ini}</span><b>${esc(a.first)}</b><span class="vt ${x.vote === 'NO' ? 'no' : x.vote === 'YES_IF' ? 'if' : 'yes'}" style="display:inline-block;margin-left:auto;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px">${x.vote === 'NO' ? 'NO' : x.vote === 'YES_IF' ? 'YES, IF' : 'YES'}${x.backs && x.vote !== 'NO' ? ' · ' + x.backs : ''}</span></div>
+          <div class="bar"><i style="width:${x.conviction * 10}%"></i></div>
+          <div class="cond">${x.condition ? esc(x.condition) : 'No conditions'} · ${x.conviction}/10</div>
+        </div>`; }).join('')}</div>
+      <div class="vactions">
+        <button class="btn gold" id="replayBtn">↺ Replay</button>
+        <button class="btn" id="copyMd">Copy as notes</button>
+        <button class="btn" id="dlMd">Download .md</button>
+        <button class="btn pri" id="pushBack">Push back with new info →</button>
+      </div>
+    </div>`;
+  $('#replayBtn').onclick = () => { idx = -1; play(); };
+  $('#copyMd').onclick = async () => toast(await copyText(toMarkdown(session)) ? 'Copied as notes' : 'Copy failed');
+  $('#dlMd').onclick = () => download(toMarkdown(session), slug(session.title) + '.md');
+  $('#pushBack').onclick = () => {
+    const b = session.brief;
+    $('#q').value = b.q;
+    $('#ctx').value = (b.ctx ? b.ctx + '\n\n' : '') + `Previous board verdict: ${v.decision} (${v.tally}).\nNew information: `;
+    renderOptRows(b.opts);
+    seats = session.seats.slice(); renderBench();
+    show('briefView');
+    const c = $('#ctx'); c.focus(); c.setSelectionRange(c.value.length, c.value.length);
+  };
+}
+
+/* ================= EXPORT / HISTORY ================= */
+function toMarkdown(s){
+  const sc = s.script, v = sc.verdict, nm = id => byId(id) ? byId(id).name : id;
+  let m = `# Board Room: ${s.title}\n\n_${new Date(s.ts).toLocaleString()} · simulated advisors built from public work_\n\n`;
+  m += `## Brief\n${s.brief.q}\n\n` + (s.brief.ctx ? s.brief.ctx + '\n\n' : '');
+  m += `**Chair's reading:** ${sc.reading}\n\n`;
+  if (sc.options.length) m += `## Options\n` + sc.options.map(o => `- **${o.id}**: ${o.label}`).join('\n') + '\n\n';
+  if (sc.keyPoints.length) m += `## Key points\n` + sc.keyPoints.map(k => `- ${k}`).join('\n') + '\n\n';
+  m += `## Openings\n` + sc.openings.map(o => `- **${nm(o.seat)}**${o.backs ? ` (leans ${o.backs})` : ''}: ${o.line}`).join('\n') + '\n\n';
+  if (sc.faults.length) m += `## Fault lines\n` + sc.faults.map(f => `- **${f.title}**\n` + f.sides.map(x => `  - ${nm(x.seat)}: ${x.position}`).join('\n')).join('\n') + '\n\n';
+  m += `## Debate\n` + sc.debate.map(d => `- **${nm(d.seat)}**${d.to ? ` → ${byId(d.to).first}` : ''}: ${d.line}`).join('\n') + '\n\n';
+  m += `## Vote\n` + sc.votes.map(x => `- **${nm(x.seat)}**: ${x.vote.replace('_', ' ')}${x.backs ? ' ' + x.backs : ''} (${x.conviction}/10)${x.condition ? ': ' + x.condition : ''}`).join('\n') + '\n\n';
+  m += `## Verdict\n**${v.decision}** (${v.tally})\n\n`;
+  if (v.conditions.length) m += `**Conditions**\n` + v.conditions.map(x => `- ${x}`).join('\n') + '\n\n';
+  if (v.kill_criteria.length) m += `**Kill it if**\n` + v.kill_criteria.map(x => `- ${x}`).join('\n') + '\n\n';
+  if (v.next_steps.length) m += `**Next steps**\n` + v.next_steps.map((x,i) => `${i + 1}. ${x}`).join('\n') + '\n\n';
+  if (v.biggest_risk) m += `**Biggest risk:** ${v.biggest_risk}\n`;
+  return m;
+}
+const slug = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'board-room';
+function download(text, name){
+  try {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type:'text/markdown' }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  } catch(e){ copyText(text).then(ok => toast(ok ? 'Downloads are blocked here, so it was copied instead.' : 'Download failed.')); }
+}
+function loadSessions(){ try { return JSON.parse(lsGet(LS.sessions) || '[]'); } catch(e){ return []; } }
+function saveSession(s){ const all = loadSessions().filter(x => x.id !== s.id); all.unshift(s); lsSet(LS.sessions, JSON.stringify(all.slice(0, 25))); }
+function renderHist(){
+  const all = loadSessions();
+  $('#hist').innerHTML = all.length ? all.map(s => `
+    <div class="hrow"><button class="ht" data-open="${s.id}" style="text-align:left"><b>${esc(s.title)}</b><span>${new Date(s.ts).toLocaleDateString()} · ${esc(s.script.verdict.tally || '')}</span></button><button class="del" data-del="${s.id}" title="Delete">×</button></div>`).join('')
+    : '<div class="empty">No sessions yet. Convene the board to start one.</div>';
+  $('#exportAll').hidden = !all.length;
+}
+$('#hist').addEventListener('click', e => {
+  const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
+  if (o) { const s = loadSessions().find(x => x.id === o.dataset.open); if (s) { closeModals(); openSession(s); } }
+  if (d) { lsSet(LS.sessions, JSON.stringify(loadSessions().filter(x => x.id !== d.dataset.del))); renderHist(); }
+});
+$('#exportAll').addEventListener('click', () => download(loadSessions().map(toMarkdown).join('\n\n---\n\n'), 'board-room-sessions.md'));
+
+/* ================= MODALS / HEADER ================= */
+function closeModals(){ document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); }
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) closeModals(); }));
+$('#histBtn').addEventListener('click', () => { renderHist(); $('#histModal').classList.add('open'); });
+$('#setBtn').addEventListener('click', () => { $('#key').value = lsGet(LS.key) || ''; $('#model').value = model(); $('#setMsg').hidden = true; refreshEngine(); $('#setModal').classList.add('open'); });
+$('#saveSet').addEventListener('click', () => {
+  const k = $('#key').value.trim();
+  if (k) lsSet(LS.key, k); else lsDel(LS.key);
+  lsSet(LS.model, $('#model').value);
+  refreshEngine();
+  const m = $('#setMsg'); m.textContent = engineMode() === 'api' ? 'Saved. Sessions will run right here.' : 'Saved. Using the free copy-and-paste path.'; m.hidden = false;
+});
+$('#clearKey').addEventListener('click', () => { lsDel(LS.key); $('#key').value = ''; refreshEngine(); const m = $('#setMsg'); m.textContent = apiKey() ? 'Removed. (A key saved in Marrow or JARVIS is still being used.)' : 'Key removed.'; m.hidden = false; });
+$('#newBtn').addEventListener('click', () => show('briefView'));
+$('#homeBrand').addEventListener('click', e => { e.preventDefault(); show('briefView'); });
+
+/* ================= SAMPLE SESSION =================
+   A pre-written session so the room can be seen before any setup. */
+const SAMPLE = {
+  brief: { q: EXAMPLES[0].q, ctx: EXAMPLES[0].ctx, opts: EXAMPLES[0].opts },
+  seats: DEFAULT_SEATS.slice(),
+  script: {
+    chair: { reading: "This isn't really about price. It's whether a solo founder at $9k/mo should add a high-touch product that eats his time, or a scalable one that doesn't." },
+    options: [ { id:'A', label:'$49/mo premium with weekly group coaching' }, { id:'B', label:'$3,000/yr inner circle, 120 seats, two Austin events' }, { id:'C', label:'Stay free, sell sponsorships' } ],
+    key_points: [ '400 active members, $9k/mo, 70% margin', 'Solo founder, one part-time editor', 'Members are already asking for coaching and meetups', 'B at 40 seats ≈ $120k/yr, more than current annual revenue', 'Sponsors need audience size this community doesn\'t have yet' ],
+    openings: [
+      { seat:'bezos', backs:'B', line:"Members are telling you what they want: coaching and each other. Start there. B is a two-way door if you pre-sell it; you can always open more seats or refund." },
+      { seat:'graham', backs:'B', line:"Forty people who'd pay $3,000 is a stronger signal than four hundred who'd pay $49. Do the unscalable version first, by hand, and learn what they actually value." },
+      { seat:'hormozi', backs:'B', line:"Your value equation is lopsided. $49 for group calls is a commodity. $3,000 with in-person access, a cap and a named outcome is an offer. Price it on the transformation." },
+      { seat:'garyv', backs:'A', line:"I'm worried you're extracting before you've earned it. Four hundred people is a seed. A is the jab; keep giving, and the right hook comes when you're at four thousand." },
+      { seat:'martell', backs:'B', line:"You're solo. A means a weekly call forever: that's you buying back zero time. B is fewer, higher-value hours, and it funds a community manager." },
+      { seat:'wickman', backs:'B', line:"Whatever you pick, make it one Rock for the next 90 days. B with a clear scorecard: seats sold per week, event attendance, renewal intent." },
+      { seat:'buffett', backs:'B', line:"The moat here is the relationships, not the content. B deepens them. I'd want deposits in hand before committing to a venue, though. Don't sign leases on hope." },
+    ],
+    fault_lines: [
+      { title:'Monetize now, or grow the audience first?', sides:[ { seat:'garyv', position:'Too early: grow to thousands before asking for $3k' }, { seat:'graham', position:'Paying users are the best growth signal you can get' }, { seat:'hormozi', position:'A small, high-value offer funds the growth' } ] },
+      { title:'Does B turn a solo founder into an event planner?', sides:[ { seat:'martell', position:'Only if you hire the ops role from day one' }, { seat:'wickman', position:'It needs an Integrator, not just a venue' }, { seat:'bezos', position:'Fine if it is reversible and pre-sold' } ] },
+    ],
+    debate: [
+      { seat:'garyv', to:'hormozi', line:"Alex, a $3,000 ask to a 400-person room could burn goodwill you can't buy back. What happens to the 360 who don't join?" },
+      { seat:'hormozi', to:'garyv', line:"They keep everything they have now, Gary. Nobody loses. And the 40 who buy fund better free content for the 360. Scarcity only works if it's real: 120 seats, hard cap." },
+      { seat:'graham', to:null, line:"Before any of this: call twenty members this week. If fewer than eight say they'd pay $3,000, you have your answer for free." },
+      { seat:'buffett', to:'hormozi', line:"I like the cap. But a $3,000 promise is a reputation promise. If the first Austin event underdelivers, that follows him for years." },
+      { seat:'martell', to:'buffett', line:"Which is why the first hire is an event and community lead, paid from the first fifteen seats. He shouldn't be booking caterers." },
+      { seat:'wickman', to:'martell', line:"Agreed. Seat that person, then run a weekly scorecard: deposits, member check-ins, NPS after each event. Numbers, not feelings." },
+      { seat:'bezos', to:'garyv', line:"Gary's risk is real, so make it reversible. Deposits, a money-back guarantee through the first event, and the free tier untouched." },
+      { seat:'garyv', to:'bezos', line:"If the free tier gets better, not worse, I'll come around. Document the inner circle publicly, and the content becomes the jab for everyone else." },
+      { seat:'hormozi', to:'graham', line:"Paul's calls are the pre-sale. Don't ask whether they'd buy; ask for a $500 refundable deposit. Words are cheap; deposits are signal." },
+      { seat:'graham', to:'hormozi', line:"Fine, but keep listening on those calls. The thing they'll pay for might be accountability, not events." },
+      { seat:'buffett', to:null, line:"Then the rule is simple: no venue contract until forty deposits. Below that, you've learned something cheaply." },
+      { seat:'wickman', to:null, line:"That's the Rock: forty deposits by the end of the quarter, or we revisit A." },
+    ],
+    votes: [
+      { seat:'bezos', vote:'YES_IF', backs:'B', conviction:8, condition:'Refundable deposits; free tier untouched' },
+      { seat:'graham', vote:'YES_IF', backs:'B', conviction:7, condition:'20 member calls first' },
+      { seat:'hormozi', vote:'YES', backs:'B', conviction:9, condition:'' },
+      { seat:'garyv', vote:'YES_IF', backs:'B', conviction:5, condition:'Document it publicly; free content improves' },
+      { seat:'martell', vote:'YES_IF', backs:'B', conviction:8, condition:'Hire the ops role from the first 15 seats' },
+      { seat:'wickman', vote:'YES_IF', backs:'B', conviction:8, condition:'One 90-day Rock with a weekly scorecard' },
+      { seat:'buffett', vote:'YES_IF', backs:'B', conviction:7, condition:'No venue contract until 40 deposits' },
+    ],
+    verdict: {
+      decision: 'Run B as a pre-sold pilot: 120-seat cap, refundable deposits, and no venue until 40 seats are paid.',
+      backs: 'B', tally: '7 of 7 back B (6 with conditions)',
+      conditions: [ '$500 refundable deposits before any spend', 'Free tier and app stay exactly as they are', 'An event and community lead is hired from the first 15 seats' ],
+      kill_criteria: [ 'Fewer than 40 deposits by the end of the quarter', 'Fewer than 8 of 20 interviewed members say they would pay' ],
+      next_steps: [ 'Call 20 of your most active members this week', 'Write a one-page offer: outcome, cap, two Austin dates, guarantee', 'Open deposits to the 20 you called before announcing publicly' ],
+      biggest_risk: 'The first in-person event underdelivers and dents trust with the whole community.',
+    },
+  },
+};
+
+/* ================= BOOT ================= */
+async function boot(){
+  if (engine.inClaude) {
+    $('#backLink').hidden = true;
+    try { engine.sample = await Promise.resolve().then(() => window.claude.use('sample')); } catch(e){ engine.sample = null; }
+  }
+  refreshEngine();
+}
+(function init(){
+  let d = null; try { d = JSON.parse(lsGet(LS.draft) || 'null'); } catch(e){}
+  if (d) { $('#q').value = d.q || ''; $('#ctx').value = d.ctx || ''; }
+  renderOptRows(d && d.opts);
+  renderExamples(); renderBench(); renderSpeeds(); renderVoice(); renderStages();
+  refreshEngine();
+  boot();
+})();
+</script>
+</body>
+</html>
