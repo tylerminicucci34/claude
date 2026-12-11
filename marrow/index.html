@@ -55,6 +55,7 @@ a:hover { text-decoration: underline; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 20px 22px; margin-bottom: 14px; backdrop-filter: blur(8px); }
 .card h3 { font-size: 11.5px; font-weight: 800; letter-spacing: 1.6px; color: var(--dim); text-transform: uppercase; margin-bottom: 13px; }
 .card h3 .sub { font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--faint); float: right; }
+.card h3::after { content: ''; display: table; clear: both; }   /* the floated note must not squeeze the card's content */
 .collapsed .body { display: none; }
 .keyhead { cursor: pointer; user-select: none; }
 
@@ -214,6 +215,79 @@ td.n, th.n { text-align: right; font-family: var(--mono); font-size: 13px; }
 .view { display: none; } .view.active { display: block; }
 .spin { display: inline-block; width: 13px; height: 13px; border: 2px solid var(--line); border-top-color: var(--mint); border-radius: 50%; animation: rot 0.8s linear infinite; vertical-align: -2px; }
 @keyframes rot { to { transform: rotate(360deg); } }
+
+/* ---------- phones: the tab bar scrolls sideways instead of widening the page ---------- */
+@media (max-width: 640px) {
+  .top { flex-wrap: wrap; }
+  .tabs { order: 3; width: 100%; min-width: 0; margin-left: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { scroll-snap-align: start; flex-shrink: 0; padding: 8px 13px; }
+  #livebtn { margin-left: auto; }
+  #watchtable { overflow-x: auto; }
+}
+
+/* ---------- inside JARVIS: JARVIS already supplies the top bar ---------- */
+body.embedded .wrap { padding-top: 10px; }
+body.embedded .top { padding: 0 0 10px; }
+body.embedded .logo { font-size: 16px; letter-spacing: 2px; }
+body.embedded .logo small { display: none; }
+
+details.fold summary { cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--dim); margin-top: 12px; }
+details.fold summary:hover { color: var(--mint); }
+details.fold[open] summary { margin-bottom: 8px; }
+
+/* ---------- will it double ---------- */
+.dbl { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.dbl .odds { font-family: var(--mono); font-size: 56px; font-weight: 800; letter-spacing: -2px; line-height: 1; }
+.dbl .odds small { font-size: 22px; letter-spacing: 0; }
+.dbl .oddsl { font-size: 12.5px; color: var(--dim); margin-top: 8px; line-height: 1.45; }
+.gauge { position: relative; height: 8px; background: rgba(255,255,255,0.06); border-radius: 4px; margin-top: 14px; }
+.gauge i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+.gauge b { position: absolute; top: -4px; width: 2px; height: 16px; background: var(--dim); }
+.gaugekey { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--faint); margin-top: 6px; }
+.dbl table td { padding: 7px 8px; }
+.dbl .tot td { font-weight: 800; border-top: 1px solid var(--line); }
+.range { font-size: 13.5px; color: var(--dim); line-height: 1.55; margin-top: 10px; }
+.fineprint { font-size: 11.5px; color: var(--faint); margin-top: 12px; line-height: 1.55; }
+@media (max-width: 640px) { .dbl { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
+
+/* ---------- analyst skills ---------- */
+.skillgroup { font-size: 10.5px; font-weight: 800; letter-spacing: 1.3px; text-transform: uppercase; color: var(--faint); margin: 16px 0 8px; }
+.skillgroup:first-child { margin-top: 0; }
+.skillgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; }
+.skill { text-align: left; border: 1px solid var(--line); background: var(--panel2); color: var(--text); font: inherit;
+  border-radius: 14px; padding: 10px 12px; cursor: pointer; transition: border-color .15s, background .15s; min-width: 0; }
+.skill:hover { border-color: rgba(255,255,255,0.2); }
+.skill.active { border-color: rgba(45,224,165,0.6); background: var(--mint-dim); }
+.skill b { display: block; font-size: 13px; font-weight: 800; }
+.skill span { display: block; font-size: 11.5px; color: var(--faint); margin-top: 3px; line-height: 1.35; }
+.skillout { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 16px; font-size: 14px; line-height: 1.6; }
+.skillout:empty { display: none; }
+.skhd { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.skhd h4 { font-size: 17px; font-weight: 800; }
+.skhd .src { font-size: 11.5px; color: var(--faint); }
+.skillout h3 { font-size: 13px; color: var(--mint); text-transform: none; letter-spacing: 0; margin: 14px 0 6px; }
+.skillout ul { padding-left: 18px; margin: 6px 0; }
+.skillout table { margin: 8px 0; font-size: 13px; }
+.headline { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin: 4px 0 14px; }
+.headline .bigval { font-family: var(--mono); font-size: 32px; font-weight: 800; }
+.headline .lbl { font-size: 12.5px; color: var(--dim); }
+.verdictline { padding: 12px 14px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); font-size: 14px; line-height: 1.5; margin-bottom: 14px; }
+.ck { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid rgba(30,40,51,0.55); font-size: 13.5px; }
+.ck:last-child { border-bottom: 0; }
+.ck .ic { font-weight: 900; text-align: center; }
+.ck .ic.pass { color: var(--mint); } .ck .ic.fail { color: var(--red); } .ck .ic.na { color: var(--faint); }
+.ck small { display: block; color: var(--faint); font-size: 11.5px; line-height: 1.4; margin-top: 2px; }
+.ck .v { font-family: var(--mono); font-size: 12.5px; color: var(--dim); text-align: right; white-space: nowrap; }
+.assume { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; }
+.assume label { font-size: 11px; font-weight: 700; color: var(--faint); display: flex; flex-direction: column; gap: 4px; }
+.assume input { width: 104px; padding: 8px 10px; border-radius: 10px; font-size: 13px; font-family: var(--mono); }
+.tblwrap { overflow-x: auto; }
+.tblwrap table { min-width: 520px; }
+tr.me td { background: var(--mint-dim); font-weight: 800; }
+tr.stat td { color: var(--dim); font-size: 12.5px; }
+td.hl { background: var(--mint-dim); color: var(--mint); font-weight: 800; }
+.skactions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 </style>
 </head>
 <body>
@@ -315,13 +389,33 @@ td.n, th.n { text-align: right; font-family: var(--mono); font-size: 13px; }
         <h3>Marrow Quality Rating <span class="sub">computed live from TTM fundamentals</span></h3>
         <div class="pillars" id="pillars"></div>
         <div class="verdict" id="verdict"></div>
+        <details class="fold">
+          <summary>Why this rating</summary>
+          <div id="whyrating" style="font-size:13.5px;line-height:1.6;color:var(--dim);"></div>
+        </details>
+      </div>
+
+      <div class="card" id="doublecard">
+        <h3>Will it double in 5 years? <span class="sub">model odds from today's fundamentals</span></h3>
+        <div id="double"></div>
+      </div>
+
+      <div class="card" id="skillcard">
+        <h3>Analyst Skills <span class="sub">Buffett lens · Claude for Financial Services</span></h3>
+        <div id="skillgrid"></div>
+        <div class="skillout" id="skillout"></div>
       </div>
 
       <div class="card">
-        <h3>About &amp; Why This Rating <span class="sub" id="aboutsrc"></span></h3>
-        <div id="about" style="font-size:14px;line-height:1.65;"></div>
-        <div id="smflags"></div>
-        <div id="whyrating" style="font-size:13.5px;line-height:1.6;color:var(--dim);"></div>
+        <h3>AI Analyst <span class="sub" id="chatmode">knows the data above</span></h3>
+        <div class="chatlog" id="chatlog"></div>
+        <div class="chips" id="chips"></div>
+        <div class="row">
+          <input type="text" id="chatin" placeholder="Ask anything about this stock…"
+                 onkeydown="if(event.key==='Enter')sendChat()">
+          <button class="btn" id="chatbtn" onclick="sendChat()">Ask</button>
+        </div>
+        <div class="status" id="chatstatus"></div>
       </div>
 
       <div class="card">
@@ -341,15 +435,9 @@ td.n, th.n { text-align: right; font-family: var(--mono); font-size: 13px; }
       </div>
 
       <div class="card">
-        <h3>AI Analyst <span class="sub" id="chatmode">knows the data above</span></h3>
-        <div class="chatlog" id="chatlog"></div>
-        <div class="chips" id="chips"></div>
-        <div class="row">
-          <input type="text" id="chatin" placeholder="Ask anything about this stock…"
-                 onkeydown="if(event.key==='Enter')sendChat()">
-          <button class="btn" id="chatbtn" onclick="sendChat()">Ask</button>
-        </div>
-        <div class="status" id="chatstatus"></div>
+        <h3>About <span class="sub" id="aboutsrc"></span></h3>
+        <div id="about" style="font-size:14px;line-height:1.65;"></div>
+        <div id="smflags"></div>
       </div>
 
       <div class="card">
@@ -525,6 +613,9 @@ function mdLite(src) {
   return html;
 }
 
+// Inside JARVIS's STOCKS tab, JARVIS already draws the top bar: tighten Marrow's own header.
+try { if (window.self !== window.top) document.body.classList.add('embedded'); } catch (e) { document.body.classList.add('embedded'); }
+
 /* ================= tabs ================= */
 let tab = 'dash';
 function setTab(t) {
@@ -532,6 +623,12 @@ function setTab(t) {
   for (const v of ['dash', 'research', 'smart', 'port', 'picks']) {
     document.getElementById('v-' + v).classList.toggle('active', v === t);
     document.getElementById('t-' + v).classList.toggle('active', v === t);
+  }
+  // on phones the tab bar scrolls sideways: keep the active tab centred in it
+  const btn = document.getElementById('t-' + t), bar = btn.parentElement;
+  if (bar.scrollWidth > bar.clientWidth) {
+    const b = btn.getBoundingClientRect(), r = bar.getBoundingClientRect();
+    bar.scrollLeft += (b.left - r.left) - (bar.clientWidth - b.width) / 2;
   }
   if (t === 'dash') runBull();
   if (t === 'smart' && !smLoaded) loadSmartMoney();
@@ -905,6 +1002,13 @@ function renderResearch(news) {
     'Is the valuation justified?', 'Biggest risks and sell triggers?',
     'How did the last earnings look?', 'Would you hold this for 5 years?',
   ].map(q => `<span class="chip" onclick="askChip(this)">${q}</span>`).join('');
+
+  // computed analysis for this ticker: doubling odds, then the skills panel (opens on the Buffett Lens)
+  lastR.analysis = {};
+  dcfIn = null;
+  renderDouble();
+  storeDcf(lastR, dcfCompute(lastR));
+  renderSkills();
 }
 
 /* ================= AI analyst chat ================= */
@@ -1094,61 +1198,12 @@ async function sendChat() {
   aiEl.className = 'msg ai'; aiEl.innerHTML = '<span class="spin"></span>';
   log.appendChild(aiEl); log.scrollTop = log.scrollHeight;
 
-  const d = lastR;
-  const system =
-    `You are Marrow, a personal AI investment analyst — sharp, data-first, and honest about uncertainty. ` +
-    `You are embedded in a research terminal with NO web access. The user is looking at ${d.t} (${d.profile.name || ''}). ` +
-    `Use the LIVE data below (Finnhub, pulled seconds ago) as the verified source for price and fundamentals, plus your own knowledge of the company. ` +
-    `Anything you cannot support from either, label [UNVERIFIED], and note your knowledge cutoff where it matters. ` +
-    `Be direct and specific: numbers over adjectives, always both sides of a trade, concrete triggers over vague hedging. ` +
-    `Keep answers tight (under ~400 words unless asked for depth). Use markdown headers/tables/lists where they help. ` +
-    `You provide research and education, never personalized financial advice — no "you should buy/sell".\n\n` +
-    `LIVE DATA (as of ${new Date().toLocaleString()}):\n` +
-    JSON.stringify({ quote: d.quote, profile: d.profile, metrics_ttm: d.m, analyst_recommendations: d.rec.slice(0, 2), eps_surprises: d.eps.slice(0, 4) }, null, 1);
-
   chatHistory.push({ role: 'user', content: q });
   try {
-    const resp = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-api-key': ak,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true',
-      },
-      body: JSON.stringify({
-        model: 'claude-opus-4-8',
-        max_tokens: 4000,
-        stream: true,
-        system,
-        messages: chatHistory,
-      }),
+    const text = await claudeStream(analystSystem(lastR), chatHistory, t => {
+      aiEl.innerHTML = mdLite(t);
+      log.scrollTop = log.scrollHeight;
     });
-    if (!resp.ok) {
-      let msg = 'HTTP ' + resp.status;
-      try { const e = await resp.json(); msg = e.error?.message || msg; } catch (_) {}
-      if (resp.status === 401) msg = 'Anthropic key rejected — re-save it in Connections.';
-      throw new Error(msg);
-    }
-    const reader = resp.body.getReader();
-    const dec = new TextDecoder();
-    let buf = '', text = '';
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buf += dec.decode(value, { stream: true });
-      const lines = buf.split('\n'); buf = lines.pop();
-      for (const ln of lines) {
-        if (!ln.startsWith('data: ')) continue;
-        let ev; try { ev = JSON.parse(ln.slice(6)); } catch (_) { continue; }
-        if (ev.type === 'content_block_delta' && ev.delta?.type === 'text_delta') {
-          text += ev.delta.text;
-          aiEl.innerHTML = mdLite(text);
-          log.scrollTop = log.scrollHeight;
-        } else if (ev.type === 'error') throw new Error(ev.error?.message || 'stream error');
-      }
-    }
-    if (!text) throw new Error('empty response — try again');
     chatHistory.push({ role: 'assistant', content: text });
   } catch (e) {
     chatHistory.pop();
@@ -1156,6 +1211,568 @@ async function sendChat() {
   } finally {
     chatBusy = false;
     document.getElementById('chatbtn').disabled = false;
+  }
+}
+
+/* ================= Claude streaming (shared by chat + skills) ================= */
+async function claudeStream(system, messages, onText, maxTokens = 4000, signal) {
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    signal,
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-api-key': getAKey(),
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true',
+    },
+    body: JSON.stringify({ model: 'claude-opus-4-8', max_tokens: maxTokens, stream: true, system, messages }),
+  });
+  if (!resp.ok) {
+    let msg = 'HTTP ' + resp.status;
+    try { const e = await resp.json(); msg = e.error?.message || msg; } catch (_) {}
+    if (resp.status === 401) msg = 'Anthropic key rejected — re-save it in Connections.';
+    throw new Error(msg);
+  }
+  const reader = resp.body.getReader();
+  const dec = new TextDecoder();
+  let buf = '', text = '';
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    const lines = buf.split('\n'); buf = lines.pop();
+    for (const ln of lines) {
+      if (!ln.startsWith('data: ')) continue;
+      let ev; try { ev = JSON.parse(ln.slice(6)); } catch (_) { continue; }
+      if (ev.type === 'content_block_delta' && ev.delta?.type === 'text_delta') { text += ev.delta.text; onText(text); }
+      else if (ev.type === 'error') throw new Error(ev.error?.message || 'stream error');
+    }
+  }
+  if (!text) throw new Error('empty response — try again');
+  return text;
+}
+
+/* What every Claude call sees: the analyst brief, the live data, and Marrow's own computed analysis. */
+function analystSystem(d) {
+  const analysis = d.analysis && Object.keys(d.analysis).length
+    ? `\n\nMARROW'S COMPUTED ANALYSIS (deterministic, calculated in the app from the live data above — cite it, don't recompute it):\n` + JSON.stringify(d.analysis, null, 1)
+    : '';
+  return `You are Marrow, a personal AI investment analyst — sharp, data-first, and honest about uncertainty. ` +
+    `You are embedded in a research terminal with NO web access. The user is looking at ${d.t} (${d.profile.name || ''}). ` +
+    `Use the LIVE data below (Finnhub, pulled seconds ago) as the verified source for price and fundamentals, plus your own knowledge of the company. ` +
+    `Anything you cannot support from either, label [UNVERIFIED], and note your knowledge cutoff where it matters. ` +
+    `Be direct and specific: numbers over adjectives, always both sides of a trade, concrete triggers over vague hedging. ` +
+    `Keep answers tight (under ~400 words unless asked for depth). Use markdown headers/tables/lists where they help. ` +
+    `You provide research and education, never personalized financial advice — no "you should buy/sell".\n\n` +
+    `LIVE DATA (as of ${new Date().toLocaleString()}):\n` +
+    JSON.stringify({
+      quote: d.quote, profile: d.profile, metrics_ttm: d.m,
+      analyst_recommendations: d.rec.slice(0, 2), eps_surprises: d.eps.slice(0, 4),
+      recent_news: (d.news || []).slice(0, 6).map(n => ({ headline: n.headline, source: n.source, date: new Date(n.datetime * 1000).toISOString().slice(0, 10) })),
+    }, null, 1) + analysis;
+}
+
+/* ================= shared math ================= */
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const sgnPct = (v, dp = 1) => v == null ? '—' : (v >= 0 ? '+' : '') + (v * 100).toFixed(dp) + '%';
+const pct1 = v => v == null ? '—' : (v * 100).toFixed(1) + '%';
+// Standard normal CDF (Abramowitz & Stegun 7.1.26 erf approximation, error < 1.5e-7).
+function normCdf(x) {
+  const z = Math.abs(x) / Math.SQRT2, t = 1 / (1 + 0.3275911 * z);
+  const erf = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z);
+  return x >= 0 ? (1 + erf) / 2 : (1 - erf) / 2;
+}
+function quantile(sorted, q) {
+  if (!sorted.length) return null;
+  const pos = (sorted.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+}
+
+/* Free Finnhub has ratios, not full statements, so per-share figures are backed out of them. */
+function basics(d) {
+  const m = d.m, p = d.profile, price = d.quote.c;
+  const shares = num(p.shareOutstanding);                                         // millions
+  const mcap = num(p.marketCapitalization) ?? num(m.marketCapitalization) ?? (shares != null ? shares * price : null); // $M
+  const ev = num(m.enterpriseValue);                                              // $M
+  let netDebt = ev != null && mcap != null ? ev - mcap : null;
+  if (netDebt != null && Math.abs(netDebt) > 5 * mcap) netDebt = null;            // units don't line up: ignore
+  const ps = num(m.psTTM), pe = num(m.peTTM), pfcf = num(m.pfcfShareTTM);
+  const rps = ps != null && ps > 0 ? price / ps : num(m.revenuePerShareTTM);
+  const fcfps = pfcf ? price / pfcf : null;
+  const parts = [[num(m.epsGrowth5Y), 0.35], [num(m.revenueGrowth5Y), 0.4], [num(m.revenueGrowthTTMYoy), 0.25]].filter(x => x[0] != null);
+  const wsum = parts.reduce((a, x) => a + x[1], 0);
+  const growth = parts.length ? clamp(parts.reduce((a, x) => a + x[0] * x[1], 0) / wsum / 100, -0.10, 0.35) : null;
+  const divY = (num(m.dividendYieldIndicatedAnnual) ?? num(m.currentDividendYieldTTM) ?? 0) / 100;
+  return { price, shares, mcap, netDebt, ps, pe, pfcf, rps, fcfps, growth, divY, beta: num(m.beta) };
+}
+
+/* ================= will it double in 5 years? =================
+   Lognormal model. Expected return = fading business growth + dividend yield + a valuation drift
+   (the multiple moves halfway toward the market's over 5 years). Volatility from beta and size. */
+const DOUBLE_NEED = Math.pow(2, 1 / 5) - 1;   // 14.87% a year for 5 years
+function doubleOdds(d) {
+  const b = basics(d);
+  if (b.growth == null) return { ok: false };
+  const gAvg = (b.growth + 0.05) / 2;   // growth fades linearly toward ~5% (nominal GDP) by year 5
+  let val = 0, valNote = 'no usable earnings or sales multiple';
+  if (b.pe != null && b.pe > 0) {
+    val = Math.pow((b.pe + (20 - b.pe) * 0.5) / b.pe, 1 / 5) - 1;
+    valNote = `P/E ${b.pe.toFixed(0)} drifts halfway to the market's ~20`;
+  } else if (b.ps != null && b.ps > 0) {
+    val = Math.pow((b.ps + (3 - b.ps) * 0.5) / b.ps, 1 / 5) - 1;
+    valNote = `no profits yet: P/S ${b.ps.toFixed(1)} drifts halfway to ~3`;
+  }
+  val = clamp(val, -0.08, 0.05);
+  const mu = (1 + gAvg) * (1 + val) - 1 + b.divY;
+  const idio = b.mcap == null ? 0.32 : b.mcap > 200000 ? 0.18 : b.mcap > 10000 ? 0.24 : b.mcap > 2000 ? 0.32 : 0.42;
+  const unprofitable = !(b.pe != null && b.pe > 0);
+  const sigma = clamp(Math.sqrt((Math.max(b.beta ?? 1, 0.3) * 0.16) ** 2 + idio ** 2) + (unprofitable ? 0.08 : 0), 0.15, 0.8);
+  const drift = Math.log(1 + mu) - sigma * sigma / 2;   // expected log return per year
+  const sd5 = sigma * Math.sqrt(5);
+  const p = 1 - normCdf((Math.LN2 - 5 * drift) / sd5);
+  return {
+    ok: true, p, mu, gAvg, val, valNote, divY: b.divY, sigma, price: b.price,
+    lo: b.price * Math.exp(5 * drift - 1.2816 * sd5), mid: b.price * Math.exp(5 * drift), hi: b.price * Math.exp(5 * drift + 1.2816 * sd5),
+  };
+}
+function renderDouble() {
+  const d = lastR, box = document.getElementById('double');
+  const o = doubleOdds(d);
+  if (!o.ok) {
+    box.innerHTML = '<div class="empty">Not enough history in the free data for this ticker (no 5-year or TTM growth figures), so the odds can\'t be modeled.</div>';
+    d.analysis.double_in_5y = null;
+    return;
+  }
+  const pc = Math.round(o.p * 100);
+  const col = o.p >= 0.5 ? 'var(--mint)' : o.p >= 0.25 ? 'var(--amber)' : 'var(--red)';
+  const when = new Date(); when.setFullYear(when.getFullYear() + 5);
+  const whenTxt = when.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+  const read = o.mu >= DOUBLE_NEED
+    ? `Its fundamentals alone point to about ${pct1(o.mu)} a year, enough to double. The odds come down to whether that growth and valuation hold up.`
+    : `Its fundamentals point to about ${pct1(o.mu)} a year, short of the ${pct1(DOUBLE_NEED)} doubling needs. It gets there only with faster growth than its history or a richer valuation.`;
+  box.innerHTML = `
+    <div class="dbl">
+      <div>
+        <div class="odds" style="color:${col}">${pc}<small>%</small></div>
+        <div class="oddsl">modeled chance it's worth <b>${money(o.price * 2)}</b> or more by ${esc(whenTxt)}</div>
+        <div class="gauge"><i style="width:${pc}%;background:${col}"></i><b style="left:50%"></b></div>
+        <div class="gaugekey"><span>0%</span><span>coin flip</span><span>100%</span></div>
+      </div>
+      <div>
+        <table>
+          <tr><td>Business growth, avg/yr <span style="color:var(--faint)">(${sgnPct(o.gAvg * 2 - 0.05)} now, fading to ~5%)</span></td><td class="n">${sgnPct(o.gAvg)}</td></tr>
+          <tr><td>Dividend yield</td><td class="n">${sgnPct(o.divY)}</td></tr>
+          <tr><td>Valuation change/yr <span style="color:var(--faint)">(${esc(o.valNote)})</span></td><td class="n">${sgnPct(o.val)}</td></tr>
+          <tr class="tot"><td>Expected return per year</td><td class="n">${sgnPct(o.mu)}</td></tr>
+          <tr><td>Needed to double in 5 years</td><td class="n">${sgnPct(DOUBLE_NEED)}</td></tr>
+          <tr><td>Yearly swing (volatility)</td><td class="n">±${pct1(o.sigma)}</td></tr>
+        </table>
+        <div class="range">${read} The middle 80% of modeled outcomes lands between <b>${money(o.lo)}</b> and <b>${money(o.hi)}</b> in 5 years (today ${money(o.price)}).</div>
+      </div>
+    </div>
+    <div class="fineprint">A probability model, not a forecast. Returns are treated as a lognormal path: expected return is built from the company's own growth record, dividend and valuation; volatility is estimated from its beta and size, because free data has no price history. Real markets have fatter tails, so treat this as a sense of the odds, not a promise.</div>`;
+  d.analysis.double_in_5y = { probability: +o.p.toFixed(3), expected_return_per_year: +o.mu.toFixed(4), needed_per_year: +DOUBLE_NEED.toFixed(4), volatility: +o.sigma.toFixed(3), price_range_5y_p10_p90: [+o.lo.toFixed(2), +o.hi.toFixed(2)] };
+}
+
+/* ================= Buffett lens =================
+   A screen built from the principles Buffett lays out in his Berkshire shareholder letters:
+   durable advantage, high returns on equity without leverage, real owner earnings, retained
+   earnings that compound, and a margin of safety to intrinsic value. */
+function buffettLens(d) {
+  const m = d.m, b = basics(d);
+  const roeT = num(m.roeTTM), roe5 = num(m.roe5Y);
+  const de = num(m['longTermDebt/equityAnnual']) ?? num(m['totalDebt/totalEquityQuarterly']);
+  const gm = num(m.grossMargin5Y) ?? num(m.grossMarginTTM);
+  const nm = num(m.netProfitMargin5Y) ?? num(m.netProfitMarginTTM);
+  const eg5 = num(m.epsGrowth5Y), bvg = num(m.bookValueShareGrowth5Y);
+  const conv = b.pe != null && b.pe > 0 && b.pfcf != null && b.pfcf > 0 ? b.pe / b.pfcf : null;   // FCF ÷ net income
+  const roes = [roeT, roe5].filter(v => v != null);
+  const st = (ok, have) => !have ? 'na' : ok ? 'pass' : 'fail';
+  const checks = [
+    { name: 'High return on equity, sustained', why: 'He looks for 15%+ ROE year after year: the business earns a lot on the money owners leave in it.',
+      v: roes.length ? [roeT != null ? 'TTM ' + roeT.toFixed(0) + '%' : null, roe5 != null ? '5y ' + roe5.toFixed(0) + '%' : null].filter(Boolean).join(' · ') : '—',
+      s: st(roes.every(v => v >= 15), roes.length) },
+    { name: 'Little debt', why: 'Great businesses rarely need leverage to earn high returns; he prefers long-term debt under half of equity.',
+      v: de != null ? de.toFixed(2) + '× equity' : '—', s: st(de != null && de < 0.5, de != null) },
+    { name: 'Durable competitive advantage (moat)', why: 'Gross margins of 40%+ signal pricing power that competitors can\'t erode.',
+      v: gm != null ? gm.toFixed(0) + '% gross' : '—', s: st(gm != null && gm >= 40, gm != null) },
+    { name: 'Highly profitable', why: 'Net margins of 15%+ mean the moat turns into real profit, not just revenue.',
+      v: nm != null ? nm.toFixed(0) + '% net' : '—', s: st(nm != null && nm >= 15, nm != null) },
+    { name: 'Consistent earnings growth', why: 'Predictable earnings that compound (7%+ a year over 5 years) make the future easier to value.',
+      v: eg5 != null ? sgnPct(eg5 / 100, 0) + '/yr 5y' : '—', s: st(eg5 != null && eg5 >= 7, eg5 != null) },
+    { name: 'Real owner earnings', why: 'Accounting profit should arrive as cash: free cash flow of at least 80% of net income.',
+      v: conv != null ? Math.round(conv * 100) + '% of profit' : b.fcfps != null && b.fcfps <= 0 ? 'negative FCF' : '—',
+      s: b.fcfps != null && b.fcfps <= 0 ? 'fail' : st(conv != null && conv >= 0.8, conv != null) },
+    { name: 'Retained earnings compound', why: 'Every dollar kept should add a dollar or more of value; book value per share growing 7%+ a year is a sign.',
+      v: bvg != null ? sgnPct(bvg / 100, 0) + '/yr 5y' : '—', s: st(bvg != null && bvg >= 7, bvg != null) },
+  ];
+  // Intrinsic value: 10 years of owner earnings at a conservative growth rate, then 3%, discounted at 10%.
+  let iv = null, mos = null, gIV = null;
+  if (b.fcfps != null && b.fcfps > 0) {
+    const gs = [num(m.epsGrowth5Y), num(m.revenueGrowth5Y)].filter(v => v != null);
+    gIV = clamp((gs.length ? Math.min(...gs) : 5) / 100, 0, 0.12);
+    let pv = 0, cf = b.fcfps;
+    for (let t = 1; t <= 10; t++) { cf *= 1 + gIV; pv += cf / Math.pow(1.10, t); }
+    pv += cf * 1.03 / (0.10 - 0.03) / Math.pow(1.10, 10);
+    iv = pv; mos = 1 - b.price / iv;
+  }
+  checks.push({ name: 'Margin of safety', why: 'Pay well below intrinsic value (he wants a wide cushion; 25%+ here) so mistakes don\'t hurt.',
+    v: mos != null ? (mos >= 0 ? Math.round(mos * 100) + '% below value' : Math.round(-mos * 100) + '% above value') : '—',
+    s: st(mos != null && mos >= 0.25, mos != null) });
+  const quality = checks.slice(0, 7), qPass = quality.filter(c => c.s === 'pass').length, qHave = quality.filter(c => c.s !== 'na').length;
+  const wonderful = qHave >= 4 && qPass >= Math.ceil(qHave * 0.7);
+  const decent = qHave >= 4 && qPass >= Math.ceil(qHave * 0.45);
+  const verdict = qHave < 4 ? ['Not enough data to judge it Buffett\'s way.', 'var(--faint)']
+    : wonderful && mos != null && mos >= 0.25 ? ['Buffett buy zone: a wonderful business with a real margin of safety.', 'var(--mint)']
+    : wonderful && mos != null && mos >= 0 ? ['A wonderful business at a fair price, but the margin of safety is thin.', 'var(--mint)']
+    : wonderful ? ['A wonderful business at the wrong price. Buffett would wait.', 'var(--amber)']
+    : decent ? ['A decent business that fails some of his durability tests.', 'var(--amber)']
+    : ['Outside the Buffett playbook today.', 'var(--red)'];
+  return { checks, qPass, qHave, iv, mos, gIV, buyBelow: iv != null ? iv * 0.75 : null, verdict, price: b.price };
+}
+function renderBuffett(box) {
+  const d = lastR, r = buffettLens(d);
+  const icon = s => s === 'pass' ? '✓' : s === 'fail' ? '✗' : '–';
+  box.innerHTML = `
+    <div class="skhd"><h4>Buffett Lens</h4><span class="src">From Buffett's published principles (Berkshire letters) · computed from live data</span></div>
+    <div class="verdictline" style="border-color:${r.verdict[1]};color:${r.verdict[1]}">${esc(r.verdict[0])}</div>
+    <div class="headline">
+      <span class="bigval">${r.qPass}<span style="font-size:16px;color:var(--faint)">/${r.qHave}</span></span><span class="lbl">business-quality tests passed</span>
+      <span class="bigval" style="margin-left:auto">${r.iv != null ? money(r.iv) : '—'}</span><span class="lbl">owner-earnings value per share${r.buyBelow != null ? ` · buy-below ${money(r.buyBelow)}` : ''}</span>
+    </div>
+    <div class="checks">${r.checks.map(c => `
+      <div class="ck"><span class="ic ${c.s}">${icon(c.s)}</span>
+        <div>${esc(c.name)}<small>${esc(c.why)}</small></div><span class="v">${esc(c.v)}</span></div>`).join('')}
+      <div class="ck"><span class="ic na">?</span><div>Circle of competence<small>Your call: can you explain in one sentence how it makes money, and where it will be in 10 years?</small></div><span class="v">you decide</span></div>
+      <div class="ck"><span class="ic na">?</span><div>Honest, owner-minded management<small>Your call: candid letters, sensible buybacks and acquisitions, insiders who own stock. Try the Owner's Memo skill for Claude's read.</small></div><span class="v">you decide</span></div>
+    </div>
+    <div class="fineprint">Owner-earnings value: free cash flow per share (${r.iv != null ? 'growing ' + pct1(r.gIV) + '/yr for 10 years, the lower of its 5-year EPS and revenue growth, capped at 12%' : 'unavailable: free cash flow is negative or missing'}), then 3% forever, discounted at 10%. A screen in his style, not his actual process, and not advice.</div>`;
+  d.analysis.buffett_lens = { tests_passed: r.qPass, tests_scored: r.qHave, verdict: r.verdict[0],
+    owner_earnings_value_per_share: r.iv != null ? +r.iv.toFixed(2) : null, margin_of_safety: r.mos != null ? +r.mos.toFixed(3) : null,
+    checks: r.checks.map(c => ({ test: c.name, result: c.s, value: c.v })) };
+}
+
+/* ================= DCF (method from Anthropic's dcf-model skill) =================
+   Unlevered FCF, CAPM cost of equity, WACC, mid-year discounting, perpetuity terminal value,
+   EV-to-equity bridge, WACC × terminal-growth sensitivity. Simplified: FCF margin is held at the
+   chosen level instead of modeling each expense line, because free data has ratios, not statements. */
+let dcfIn = null;
+function dcfDefaults(d) {
+  const b = basics(d);
+  return {
+    g1: +(((b.growth ?? 0.05) * 100).toFixed(1)),
+    margin: b.rps && b.fcfps != null ? +((b.fcfps / b.rps) * 100).toFixed(1) : 10,
+    tg: 2.5, rf: 4.3, erp: 5.5,
+  };
+}
+function dcfWacc(b, a) {
+  const ke = a.rf / 100 + (b.beta ?? 1) * a.erp / 100;
+  const nd = b.netDebt ?? 0;
+  const wD = b.mcap && nd > 0 ? nd / (b.mcap + nd) : 0;    // net cash: WACC is just the cost of equity
+  return { ke, wD, wacc: clamp(ke * (1 - wD) + 0.06 * (1 - 0.21) * wD, 0.05, 0.18) };
+}
+function dcfAt(b, a, wacc, tg) {
+  if (!(wacc > tg) || !b.rps) return null;
+  let rev = b.rps, pvF = 0, fcf = 0;
+  const rows = [];
+  for (let t = 1; t <= 5; t++) {
+    const g = a.g1 / 100 + (tg - a.g1 / 100) * (t - 1) / 4;   // fades to terminal growth by year 5
+    rev *= 1 + g; fcf = rev * a.margin / 100;
+    const df = 1 / Math.pow(1 + wacc, t - 0.5);                 // mid-year convention
+    pvF += fcf * df; rows.push({ t, g, rev, fcf, df });
+  }
+  const tv = fcf * (1 + tg) / (wacc - tg);
+  const pvTv = tv / Math.pow(1 + wacc, 4.5);
+  const ev = pvF + pvTv;
+  const ndps = b.shares && b.netDebt != null ? b.netDebt / b.shares : 0;
+  return { rows, pvF, pvTv, ev, ndps, price: ev - ndps, tvShare: ev ? pvTv / ev : null };
+}
+function dcfCompute(d) {
+  const b = basics(d), a = dcfIn || dcfDefaults(d);
+  const w = dcfWacc(b, a);
+  return { b, a, w, r: dcfAt(b, a, w.wacc, a.tg / 100) };
+}
+function storeDcf(d, x) {
+  d.analysis.dcf = x.r ? { implied_price: +x.r.price.toFixed(2), upside: +(x.r.price / x.b.price - 1).toFixed(3), wacc: +x.w.wacc.toFixed(4),
+    terminal_growth: x.a.tg / 100, start_growth: x.a.g1 / 100, fcf_margin: x.a.margin / 100, terminal_value_share_of_ev: x.r.tvShare != null ? +x.r.tvShare.toFixed(3) : null } : null;
+}
+function renderDcf(box) {
+  const d = lastR, x = dcfCompute(d), { b, a, w, r } = x;
+  storeDcf(d, x);
+  const S = v => b.shares ? bigUsd(v * b.shares * 1e6) : money(v);   // totals when share count is known
+  const inputs = [['g1', 'Growth, year 1 (%)'], ['margin', 'FCF margin (%)'], ['tg', 'Terminal growth (%)'], ['rf', 'Risk-free rate (%)'], ['erp', 'Equity risk premium (%)']];
+  let html = `<div class="skhd"><h4>DCF Valuation</h4><span class="src">Method: Anthropic's dcf-model skill · edit any assumption</span></div>
+    <div class="assume">${inputs.map(([k, l]) => `<label>${l}<input type="number" step="0.1" value="${a[k]}" onchange="dcfSet('${k}', this.value)"></label>`).join('')}
+      <label>&nbsp;<button class="btn ghost" onclick="dcfReset()">Reset</button></label></div>`;
+  if (!b.rps) { box.innerHTML = html + '<div class="empty">No revenue data for this ticker, so there\'s nothing to project.</div>'; return; }
+  if (!r) { box.innerHTML = html + '<div class="empty">WACC must be above terminal growth. Lower terminal growth or raise the risk inputs.</div>'; return; }
+  const up = r.price / b.price - 1;
+  const tvWarn = r.tvShare > 0.75 ? ` <span style="color:var(--amber)">Over 75%: the value leans heavily on the far future.</span>` : '';
+  html += `
+    ${a.margin <= 0 ? '<div class="verdictline" style="color:var(--amber)">Free cash flow is negative today, so this DCF values the business below zero. Enter the FCF margin you expect it to reach to model a turnaround.</div>' : ''}
+    <div class="headline"><span class="bigval">${money(r.price)}</span><span class="lbl">implied value per share vs ${money(b.price)} today</span>
+      <span class="pill ${up >= 0 ? 'up' : 'down'}">${sgnPct(up)}</span></div>
+    <div class="tblwrap"><table>
+      <tr><th>Year</th>${r.rows.map(x => `<th class="n">${x.t}</th>`).join('')}</tr>
+      <tr><td>Revenue growth</td>${r.rows.map(x => `<td class="n">${sgnPct(x.g)}</td>`).join('')}</tr>
+      <tr><td>Revenue</td>${r.rows.map(x => `<td class="n">${S(x.rev)}</td>`).join('')}</tr>
+      <tr><td>Unlevered free cash flow</td>${r.rows.map(x => `<td class="n">${S(x.fcf)}</td>`).join('')}</tr>
+      <tr><td>Discount factor (mid-year)</td>${r.rows.map(x => `<td class="n">${x.df.toFixed(3)}</td>`).join('')}</tr>
+    </table></div>
+    <h3>Enterprise value to equity value</h3>
+    <table>
+      <tr><td>PV of 5 years of free cash flow</td><td class="n">${S(r.pvF)}</td></tr>
+      <tr><td>PV of terminal value (${pct1(r.tvShare)} of EV)${tvWarn}</td><td class="n">${S(r.pvTv)}</td></tr>
+      <tr class="tot"><td><b>Enterprise value</b></td><td class="n"><b>${S(r.ev)}</b></td></tr>
+      <tr><td>${b.netDebt == null ? 'Net debt (not in the data, assumed 0)' : r.ndps >= 0 ? 'Less net debt' : 'Plus net cash'}</td><td class="n">${S(-r.ndps)}</td></tr>
+      <tr class="tot"><td><b>Equity value${b.shares ? ' · per share' : ''}</b></td><td class="n"><b>${b.shares ? S(r.price) + ' · ' : ''}${money(r.price)}</b></td></tr>
+    </table>
+    <h3>Cost of capital</h3>
+    <div style="font-size:13px;color:var(--dim)">Cost of equity ${pct1(w.ke)} = risk-free ${a.rf}% + beta ${(b.beta ?? 1).toFixed(2)}${b.beta == null ? ' (assumed)' : ''} × ${a.erp}% premium.
+      ${w.wD > 0 ? `Debt weight ${pct1(w.wD)} at 6% pre-tax, 21% tax.` : 'Net cash, so WACC equals the cost of equity.'} <b>WACC ${pct1(w.wacc)}</b>.</div>`;
+  // sensitivity: WACC × terminal growth
+  const ws = [-0.02, -0.01, 0, 0.01, 0.02].map(dw => w.wacc + dw), tgs = [-0.01, -0.005, 0, 0.005, 0.01].map(dg => a.tg / 100 + dg);
+  html += `<h3>Sensitivity: value per share</h3><div class="tblwrap"><table>
+    <tr><th>WACC \\ terminal growth</th>${tgs.map(g => `<th class="n">${pct1(g)}</th>`).join('')}</tr>
+    ${ws.map((wc, i) => `<tr><td>${pct1(wc)}</td>${tgs.map((g, j) => { const s = dcfAt(b, a, wc, g); return `<td class="n${i === 2 && j === 2 ? ' hl' : ''}">${s ? money(s.price) : 'n/a'}</td>`; }).join('')}</tr>`).join('')}
+  </table></div>
+  <div class="fineprint">Simplified from the skill's full model: revenue grows from your year-1 rate down to terminal growth by year 5, and free cash flow is a flat share of revenue instead of separate expense lines, because free market data has ratios rather than full statements. Revenue and cash flow per share are backed out of the P/S and P/FCF ratios.</div>`;
+  box.innerHTML = html;
+}
+function dcfSet(k, v) { const n = parseFloat(v); if (!isFinite(n)) return; dcfIn = { ...(dcfIn || dcfDefaults(lastR)), [k]: n }; renderDcf(document.getElementById('skillout')); }
+function dcfReset() { dcfIn = null; renderDcf(document.getElementById('skillout')); }
+
+/* ================= Comps (method from Anthropic's comps-analysis skill) =================
+   Live peers, core operating + valuation columns, max/75th/median/25th/min over the peer set,
+   target's premium/discount, and the value each median multiple implies. */
+const COMP_COLS = [
+  ['Rev growth', 'revenueGrowthTTMYoy', 'pct'], ['Gross margin', 'grossMarginTTM', 'pct'], ['Net margin', 'netProfitMarginTTM', 'pct'],
+  ['ROE', 'roeTTM', 'pct'], ['P/E', 'peTTM', 'x'], ['P/S', 'psTTM', 'x'], ['P/FCF', 'pfcfShareTTM', 'x'],
+];
+async function loadComps(d) {
+  if (d.comps) return d.comps;
+  const raw = await fj('/stock/peers?symbol=' + d.t).catch(() => []);
+  const peers = (Array.isArray(raw) ? raw : []).filter(p => typeof p === 'string' && p && p !== d.t).slice(0, 6);
+  const got = await Promise.all(peers.map(p => fj('/stock/metric?symbol=' + encodeURIComponent(p) + '&metric=all')
+    .then(r => ({ t: p, m: (r && r.metric) || {} })).catch(() => null)));
+  d.comps = { peers: got.filter(Boolean) };
+  return d.comps;
+}
+function compVal(m, key, kind) { const v = num(m[key]); return v == null ? null : kind === 'x' && v <= 0 ? null : v; }   // negative multiples aren't comparable
+function renderComps(box, comps) {
+  const d = lastR, b = basics(d), rows = comps.peers;
+  if (!rows.length) { box.innerHTML = '<div class="skhd"><h4>Comps</h4></div><div class="empty">The data source has no peer list for this ticker.</div>'; return; }
+  const fmt = (v, kind) => v == null ? '—' : kind === 'pct' ? v.toFixed(1) + '%' : v.toFixed(1) + '×';
+  const stats = COMP_COLS.map(([, key, kind]) => rows.map(r => compVal(r.m, key, kind)).filter(v => v != null).sort((a, z) => a - z));
+  const statRow = (label, q) => `<tr class="stat"><td>${label}</td><td class="n"></td>${stats.map((s, i) => `<td class="n">${fmt(quantile(s, q), COMP_COLS[i][2])}</td>`).join('')}</tr>`;
+  let html = `<div class="skhd"><h4>Comparable Companies</h4><span class="src">Method: Anthropic's comps-analysis skill · ${rows.length} live peers, TTM</span></div>
+    <div class="tblwrap"><table>
+      <tr><th>Company</th><th class="n">Mkt cap</th>${COMP_COLS.map(c => `<th class="n">${c[0]}</th>`).join('')}</tr>
+      <tr class="me"><td>${esc(d.t)}</td><td class="n">${capUsd(b.mcap)}</td>${COMP_COLS.map(([, k, kind]) => `<td class="n">${fmt(compVal(d.m, k, kind), kind)}</td>`).join('')}</tr>
+      ${rows.map(r => `<tr><td><span class="tick" onclick="goResearch('${esc(r.t)}')">${esc(r.t)}</span></td><td class="n">${capUsd(num(r.m.marketCapitalization))}</td>${COMP_COLS.map(([, k, kind]) => `<td class="n">${fmt(compVal(r.m, k, kind), kind)}</td>`).join('')}</tr>`).join('')}
+      <tr><td colspan="${COMP_COLS.length + 2}" style="border:0;padding:4px"></td></tr>
+      ${statRow('Max', 1)}${statRow('75th percentile', 0.75)}${statRow('Median', 0.5)}${statRow('25th percentile', 0.25)}${statRow('Min', 0)}
+    </table></div>`;
+  // implied value from each multiple: today's price × (peer multiple ÷ our multiple)
+  const implied = [['P/E', 'peTTM'], ['P/S', 'psTTM'], ['P/FCF', 'pfcfShareTTM']].map(([label, key]) => {
+    const mine = compVal(d.m, key, 'x'), s = rows.map(r => compVal(r.m, key, 'x')).filter(v => v != null).sort((a, z) => a - z);
+    if (mine == null || s.length < 2) return null;
+    return { label, mine, med: quantile(s, 0.5), lo: b.price * quantile(s, 0.25) / mine, mid: b.price * quantile(s, 0.5) / mine, hi: b.price * quantile(s, 0.75) / mine };
+  }).filter(Boolean);
+  if (implied.length) {
+    const blended = implied.reduce((a, x) => a + x.mid, 0) / implied.length;
+    html += `<h3>What the peers imply for ${esc(d.t)}</h3><table>
+      <tr><th>Multiple</th><th class="n">${esc(d.t)}</th><th class="n">Peer median</th><th class="n">Premium</th><th class="n">25th</th><th class="n">Median</th><th class="n">75th</th></tr>
+      ${implied.map(x => `<tr><td>${x.label}</td><td class="n">${x.mine.toFixed(1)}×</td><td class="n">${x.med.toFixed(1)}×</td><td class="n ${x.mine > x.med ? 'down' : 'up'}">${sgnPct(x.mine / x.med - 1, 0)}</td><td class="n">${money(x.lo)}</td><td class="n">${money(x.mid)}</td><td class="n">${money(x.hi)}</td></tr>`).join('')}
+    </table>
+    <div class="headline" style="margin-top:12px"><span class="bigval">${money(blended)}</span><span class="lbl">average of the median-implied values vs ${money(b.price)} today</span><span class="pill ${blended >= b.price ? 'up' : 'down'}">${sgnPct(blended / b.price - 1)}</span></div>`;
+    d.analysis.comps = { peers: rows.map(r => r.t), implied_value_avg_of_medians: +blended.toFixed(2),
+      multiples: implied.map(x => ({ multiple: x.label, own: +x.mine.toFixed(2), peer_median: +x.med.toFixed(2), implied_value_median: +x.mid.toFixed(2) })) };
+  }
+  html += `<div class="fineprint">Peers are the data provider's same-industry list; tap one to research it. Statistics cover the peers only, so the target row can be compared against them. Negative multiples are left out because they aren't comparable. A premium can be earned: check growth and margins in the same rows before calling it expensive.</div>`;
+  box.innerHTML = html;
+}
+
+/* ================= Claude-run skills =================
+   Adapted from Anthropic's Claude for Financial Services skills (Apache-2.0,
+   github.com/anthropics/financial-services-plugins): same methods and output shapes, retargeted
+   from Word/Excel deliverables to a single in-app report on the live data. */
+const CLAUDE_SKILLS = {
+  'buffett-memo': {
+    needs: ['buffett', 'dcf'],
+    brief: `SKILL: Buffett Owner's Memo. Analyze the company the way Warren Buffett describes investing in his Berkshire Hathaway shareholder letters. Do not impersonate him; apply his principles in your own voice.
+Sections:
+1. The business in one paragraph, plainly enough to pass his "circle of competence" test. Say what would make it hard to understand.
+2. The moat: which kind (brand, network effect, switching costs, low-cost scale, regulatory license) and evidence from margins and returns. Is it widening or narrowing?
+3. Management and capital allocation: buybacks, acquisitions, dividends, candor [UNVERIFIED where from your knowledge].
+4. Owner earnings and returns on equity without leverage, using the Buffett Lens results.
+5. Price vs. value: cite the owner-earnings value and margin of safety; give the price at which it would offer a 25% margin of safety.
+6. Verdict: "Would a Buffett-style investor own this at today's price?" Yes / Not yet / No, with the one thing that would change the answer.`,
+  },
+  initiating: {
+    needs: ['dcf', 'comps', 'buffett'],
+    brief: `SKILL: Initiating Coverage (from Anthropic's initiating-coverage skill, condensed to one report).
+Output:
+1. Header line: Rating (BUY / HOLD / SELL), 12-month price target, upside %.
+2. Investment summary: 3-5 sentence thesis.
+3. Company overview: business model, segments, competitive position.
+4. Investment thesis: 3-5 pillars, each falsifiable.
+5. Valuation: use BOTH the computed DCF and the comps (cite their numbers). Football-field table: Method | Low | Mid | High. Explain how you weighted them into the price target.
+6. Key risks: 6-8, across business, financial, market and regulatory.
+7. Catalysts: 3-5 with expected timing [UNVERIFIED dates].
+8. What would change the rating.`,
+  },
+  'earnings-analysis': {
+    needs: ['dcf'],
+    brief: `SKILL: Earnings Analysis (from Anthropic's earnings-analysis skill).
+Lead with beat or miss on the latest reported quarter in eps_surprises: quantify it ("EPS beat by $0.12 or 8%") and explain why if the data or your knowledge supports it.
+Then: the last 4 quarters' trend (table: Quarter | Estimate | Actual | Surprise), margin and growth trajectory from the TTM metrics, what changed for the thesis, and implications for estimates and the stock.
+Keep tables to 1-3. You have no transcripts or filings: label anything beyond the data [UNVERIFIED] and end with "Verify against:" listing the 10-Q, earnings release and call transcript to check.`,
+  },
+  'earnings-preview': {
+    needs: [],
+    brief: `SKILL: Earnings Preview (from Anthropic's earnings-preview skill).
+Output, one page:
+1. Company, next reporting quarter and estimated date [UNVERIFIED date].
+2. Recent beat/miss history from eps_surprises.
+3. Key metrics to watch, ranked: financial (revenue, EPS, margins, FCF, guidance) plus the sector's operating metrics (e.g. SaaS: ARR/net retention; retail: same-store sales; industrials: backlog; banks: NIM).
+4. Scenario table: Scenario | Revenue | EPS | Key driver | Likely stock reaction, for Bull / Base / Bear.
+5. Catalyst checklist: the 3-5 things that will decide the reaction.
+6. Trading setup: recent performance and 52-week position from the data.`,
+  },
+  'thesis-tracker': {
+    needs: ['buffett', 'dcf'],
+    brief: `SKILL: Thesis Tracker (from Anthropic's thesis-tracker skill).
+Draft a thesis to track:
+- Position: Long or Short, and a 1-2 sentence falsifiable thesis statement.
+- 3-5 pillars and 3-5 risks that would invalidate it.
+- Scorecard table: Pillar | What we expect | Current status (from the live data) | Trend (On track / Watch / Concerning).
+- Catalysts table: Date | Event | Expected impact [UNVERIFIED dates].
+- Target value (cite the DCF) and a stop-loss trigger: what would make you exit.
+- Current conviction: High / Medium / Low.
+Track disconfirming evidence as rigorously as confirming evidence.`,
+  },
+  'catalyst-calendar': {
+    needs: [],
+    brief: `SKILL: Catalyst Calendar (from Anthropic's catalyst-calendar skill), next 3-6 months for this company.
+Table: Date | Event | Type (Earnings / Corporate / Industry / Macro) | Impact (H/M/L) | Notes.
+Include: next earnings (estimate from its reporting cadence), annual meeting or investor day, product, regulatory and contract events you know of, major industry conferences, and macro dates that matter for it (FOMC, CPI, jobs).
+Mark every date you cannot confirm [UNVERIFIED]. Then: "This month" (top 3 events and why they matter) and "Position implications" (binary events and how to manage risk around them).`,
+  },
+  'competitive-analysis': {
+    needs: ['comps'],
+    brief: `SKILL: Competitive Analysis (from Anthropic's competitive-analysis skill).
+0. The 3-5 metrics this industry actually runs on.
+1. Market context: size, growth, drivers, headwinds, with sources or [UNVERIFIED].
+2. Target profile table (Metric | Value) from the live data.
+3. Competitor map: 5-7 named rivals grouped by posture (direct / adjacent / emerging). Use the computed comps for the listed peers.
+4. Comparison table with ●●● / ●●○ / ●○○ ratings on Scale, Growth, Margins, Valuation.
+5. Moat assessment, Strong / Moderate / Weak, on network effects, switching costs, scale economies, intangible assets.
+6. Synthesis: durable advantages, structural vulnerabilities, and a Bull / Base / Bear table with probabilities and key drivers.`,
+  },
+  'sector-overview': {
+    needs: ['comps'],
+    brief: `SKILL: Sector Overview (from Anthropic's sector-overview skill) for this company's industry.
+1. Market size and growth (TAM, 5-year CAGR) with sources or [UNVERIFIED].
+2. Industry structure: fragmented or consolidated, where value accrues, barriers to entry.
+3. 3-5 secular tailwinds and the main headwinds.
+4. Top players table: Company | Revenue growth | Margin | Valuation | Differentiator (use the computed comps).
+5. Valuation context: how the sector trades and why.
+6. Investment implications: best risk/reward, key bull vs. bear debates, catalysts that could change the narrative. Note the date and flag data that may be stale.`,
+  },
+  'morning-note': {
+    needs: [],
+    brief: `SKILL: Morning Note (from Anthropic's morning-note skill), readable in 2 minutes, opinionated.
+**${new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} Morning Note — {ticker}**
+- Top call: one headline and 2-3 sentences on what matters most today for this stock and why.
+- Developments: one line each from the recent_news headlines, each with "our take".
+- Key events today/this week [UNVERIFIED if not in the data].
+- Trade idea, if any: Long/Short, 1-2 sentence thesis and catalyst, and what would make it wrong.
+If nothing material happened, say so plainly. Lead with the most important thing.`,
+  },
+};
+const SKILL_LIST = [
+  ['Buffett playbook', [
+    ['buffett', 'Buffett Lens', 'Moat, returns, debt, owner earnings, margin of safety', 'calc'],
+    ['buffett-memo', "Owner's Memo", 'Claude weighs it the way Buffett\'s letters teach', 'claude'],
+  ]],
+  ['Valuation', [
+    ['dcf', 'DCF Valuation', 'Discounted cash flow with a sensitivity grid', 'calc'],
+    ['comps', 'Comps', 'Live peer multiples, quartiles, implied value', 'calc'],
+  ]],
+  ['Equity research · Claude', [
+    ['initiating', 'Initiating Coverage', 'Rating, price target, thesis, risks', 'claude'],
+    ['earnings-analysis', 'Earnings Analysis', 'Beat/miss and what changed', 'claude'],
+    ['earnings-preview', 'Earnings Preview', 'What to watch, bull/base/bear', 'claude'],
+    ['thesis-tracker', 'Thesis Tracker', 'Pillars, scorecard, stop-loss', 'claude'],
+    ['catalyst-calendar', 'Catalyst Calendar', 'Upcoming events that move it', 'claude'],
+    ['competitive-analysis', 'Competitive Analysis', 'Rivals, moat ratings, scenarios', 'claude'],
+    ['sector-overview', 'Sector Overview', 'Industry size, trends, players', 'claude'],
+    ['morning-note', 'Morning Note', 'Today\'s call in two minutes', 'claude'],
+  ]],
+];
+const skillName = id => SKILL_LIST.flatMap(g => g[1]).find(s => s[0] === id)?.[1] || id;
+let skillRun = 0, skillCtl = null;   // the newest run wins; a superseded Claude stream is aborted
+
+function renderSkills() {
+  document.getElementById('skillgrid').innerHTML = SKILL_LIST.map(([group, items]) => `
+    <div class="skillgroup">${esc(group)}</div>
+    <div class="skillgrid">${items.map(([id, name, blurb, kind]) => `
+      <button class="skill" id="sk-${id}" onclick="runSkill('${id}')"><b>${esc(name)}</b><span>${esc(blurb)}${kind === 'claude' && !getAKey() ? ' · needs Claude' : ''}</span></button>`).join('')}
+    </div>`).join('');
+  runSkill('buffett');
+}
+
+async function runSkill(id) {
+  if (!lastR) return;
+  skillCtl?.abort(); skillCtl = null;
+  const run = ++skillRun, d = lastR, box = document.getElementById('skillout');
+  document.querySelectorAll('.skill').forEach(b => b.classList.toggle('active', b.id === 'sk-' + id));
+  if (id === 'buffett') return renderBuffett(box);
+  if (id === 'dcf') return renderDcf(box);
+  if (id === 'comps') {
+    box.innerHTML = '<div class="empty"><span class="spin"></span> Pulling live peer data…</div>';
+    const comps = await loadComps(d);
+    if (run === skillRun && d === lastR) renderComps(box, comps);
+    return;
+  }
+  const sk = CLAUDE_SKILLS[id];
+  if (!sk) return;
+  const head = `<div class="skhd"><h4>${esc(skillName(id))}</h4><span class="src">${id === 'buffett-memo' ? 'Buffett\'s principles' : 'Adapted from Anthropic\'s Claude for Financial Services skill'} · Claude</span></div>`;
+  // make sure the computed analysis this skill leans on is in the prompt
+  if (sk.needs.includes('comps')) { box.innerHTML = head + '<div class="empty"><span class="spin"></span> Pulling peer data first…</div>'; await loadComps(d); if (run !== skillRun || d !== lastR) return; renderComps(document.createElement('div'), d.comps); }
+  if (sk.needs.includes('dcf')) storeDcf(d, dcfCompute(d));
+  if (!d.analysis.buffett_lens) renderBuffett(document.createElement('div'));
+  const system = analystSystem(d) + '\n\n' + sk.brief.replace('{ticker}', d.t) +
+    '\n\nWrite the full report now in markdown. Length: as long as the skill needs, but no padding.';
+  const ask = `Run the ${skillName(id)} skill for ${d.t}.`;
+  if (!getAKey()) {
+    box.innerHTML = head + `<div class="verdictline">This skill is written by Claude, so it needs an Anthropic key (Connections, at the top). Or copy the ready-made prompt, with today's live data in it, and paste it into Claude.</div>
+      <div class="skactions"><button class="btn" id="skcopy">Copy prompt for Claude</button><button class="btn ghost" onclick="document.getElementById('keycard').classList.remove('collapsed');window.scrollTo({top:0,behavior:'smooth'})">Add key</button></div>
+      <div class="status" id="skcopyst"></div>`;
+    document.getElementById('skcopy').onclick = () => copyText(system + '\n\n' + ask, document.getElementById('skcopyst'));
+    return;
+  }
+  const ctl = skillCtl = new AbortController();
+  box.innerHTML = head + '<div id="skbody"><span class="spin"></span> Claude is running the skill. Reports like this take 20-60 seconds…</div>';
+  const body = document.getElementById('skbody');
+  try {
+    const text = await claudeStream(system, [{ role: 'user', content: ask }], t => { if (run === skillRun) body.innerHTML = mdLite(t); }, 6000, ctl.signal);
+    if (run !== skillRun || d !== lastR) return;
+    body.insertAdjacentHTML('afterend', '<div class="fineprint">Follow-up questions in the AI Analyst below know this report.</div>');
+    if (!chatBusy) chatHistory.push({ role: 'user', content: ask }, { role: 'assistant', content: text });
+  } catch (e) {
+    if (run === skillRun && e.name !== 'AbortError') body.innerHTML = `<span style="color:var(--red)">Skill failed: ${esc(e.message)}</span>`;
+  } finally { if (skillCtl === ctl) skillCtl = null; }
+}
+
+async function copyText(text, st) {
+  try { await navigator.clipboard.writeText(text); st.textContent = 'Copied. Paste it into a new Claude chat.'; st.className = 'status ok'; }
+  catch (e) {
+    const ta = Object.assign(document.createElement('textarea'), { value: text });
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand && document.execCommand('copy'); ta.remove();
+    st.textContent = ok ? 'Copied. Paste it into a new Claude chat.' : 'Your browser blocked copying.'; st.className = 'status ' + (ok ? 'ok' : 'err');
   }
 }
 

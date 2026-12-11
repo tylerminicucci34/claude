@@ -11,6 +11,8 @@ no account, and no data leaving your browser except to APIs you hold the keys fo
 |---|---|---|
 | **Dashboard** | Index ETFs (SPY/QQQ/DIA/IWM), a watchlist that auto-refreshes every 30s, market headlines | Finnhub (your free key) |
 | **Research** | Live quote + 52-week range, **Marrow Quality Rating** (Growth / Business Quality / Financial Health / Valuation, each 0–100 with a composite), an **About & Why This Rating** section (Wikipedia company description + plain-English pillar-by-pillar score explanation + a smart-money callout when tracked investors/insiders are in the stock), key TTM stats, Wall Street analyst consensus, EPS-vs-estimate history, company news, and an **AI analyst chat** that knows all the data on screen — a built-in data analyst answers instantly with no key; adding an Anthropic key upgrades to Claude answers streaming in the same chat (nothing ever opens a new tab) | Finnhub + Wikipedia (+ optional Anthropic key) |
+| **Research → Will it double in 5 years?** | Modeled odds the stock is worth 2× today's price in five years: expected return built from its own growth record (fading toward ~5%), dividend and a valuation drift, volatility from beta and size, run through a lognormal model. Shows the 14.9%/yr hurdle, the inputs, and the middle-80% price range | Finnhub |
+| **Research → Analyst Skills** | **Buffett Lens** (computed): seven business-quality tests from Buffett's Berkshire letters (sustained ROE, little debt, moat margins, profitability, consistent earnings growth, real owner earnings, compounding book value) plus an owner-earnings intrinsic value and margin of safety. **DCF** and **Comps** (computed): unlevered-FCF DCF with WACC × terminal-growth sensitivity and editable assumptions; live peer comps with quartiles and implied value. **Claude-written**: Owner's Memo (Buffett's principles), Initiating Coverage, Earnings Analysis, Earnings Preview, Thesis Tracker, Catalyst Calendar, Competitive Analysis, Sector Overview, Morning Note. Claude skills use your Anthropic key; without one, "Copy prompt for Claude" hands you the full prompt with live data to paste into Claude | Finnhub (+ Anthropic key for Claude skills) |
 | **Smart Money** | Superinvestor 13F holdings (Buffett, Ackman, Burry), insider Form 4 activity with parsed buy/sell summaries (Musk, Trump, Buffett — extend via `INSIDERS` in the script; each CIK is name-verified against EDGAR before use), and the latest House congress-trade reports (PTRs) with high-profile members starred (Pelosi, Greene, Gottheimer, …) and a link to the Senate's separate EFD search | SEC EDGAR + House Clerk, refreshed daily by GitHub Actions |
 | **Portfolio** | Manual positions with live market value, day P&L, total P&L, return %, and allocation bars | localStorage + Finnhub |
 | **Top 10** | The strongest 12-month-outlook stocks from an editable candidate pool, ranked by outlook score (analyst consensus 45% + Marrow quality rating 35% + revenue growth 20%). Remove a stock with ✕ when something changes and the next-ranked candidate fills in (restorable); add candidates anytime; "Pressure-test with AI" hands the list to Claude for per-stock risks and removal triggers. Rankings cache for the day; re-rank on demand | Finnhub (your key) |
@@ -38,6 +40,18 @@ Keys live only in your browser's localStorage. Nothing is uploaded anywhere.
 The existing `update-holdings.yml` workflow runs it every day at 08:00 UTC and commits changes. Run it
 manually anytime with `python3 scripts/fetch-smart-money.py` (SEC asks for a real contact in the
 `User-Agent` — update it in the script).
+
+## Analyst skills: sources
+
+- The DCF, Comps, Initiating Coverage, Earnings Analysis, Earnings Preview, Thesis Tracker, Catalyst
+  Calendar, Competitive Analysis, Sector Overview and Morning Note skills are adapted from Anthropic's
+  [Claude for Financial Services](https://github.com/anthropics/financial-services-plugins) skills,
+  licensed under the Apache License 2.0. Changes: methods condensed into in-app prompts and
+  calculations, retargeted from Word/Excel deliverables to a single in-app report, and grounded in
+  Finnhub's free data (no web access, so unverifiable claims are labeled `[UNVERIFIED]`).
+- The Buffett Lens and Owner's Memo are built from the principles Warren Buffett sets out in his
+  Berkshire Hathaway shareholder letters. They are a screen in his style, not his own process.
+- "Will it double in 5 years?" is a probability model, not a forecast.
 
 ## Notes
 
