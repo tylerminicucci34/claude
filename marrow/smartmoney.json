@@ -279,6 +279,27 @@
   ],
   "congress": [
     {
+      "name": "Jake Auchincloss",
+      "office": "MA04",
+      "date": "2026-12-10",
+      "doc_id": "20036867",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20036867.pdf"
+    },
+    {
+      "name": "Rohit Khanna",
+      "office": "CA17",
+      "date": "2026-12-10",
+      "doc_id": "9116437",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/9116437.pdf"
+    },
+    {
+      "name": "David J. Taylor",
+      "office": "OH02",
+      "date": "2026-12-10",
+      "doc_id": "20038015",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20038015.pdf"
+    },
+    {
       "name": "Steve Cohen",
       "office": "TN09",
       "date": "2026-12-08",
@@ -536,29 +557,8 @@
       "date": "2026-11-16",
       "doc_id": "20035811",
       "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035811.pdf"
-    },
-    {
-      "name": "Suzan K. DelBene",
-      "office": "WA01",
-      "date": "2026-11-13",
-      "doc_id": "20035779",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035779.pdf"
-    },
-    {
-      "name": "James French Hill",
-      "office": "AR02",
-      "date": "2026-11-13",
-      "doc_id": "20035807",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035807.pdf"
-    },
-    {
-      "name": "Jonathan Jackson",
-      "office": "IL01",
-      "date": "2026-11-13",
-      "doc_id": "20035757",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035757.pdf"
     }
   ],
   "errors": [],
-  "updated_utc": "2026-12-11T00:58:21.161364+00:00"
+  "updated_utc": "2026-12-12T01:02:43.643975+00:00"
 }
