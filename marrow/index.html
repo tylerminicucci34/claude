@@ -251,6 +251,35 @@ details.fold[open] summary { margin-bottom: 8px; }
 .fineprint { font-size: 11.5px; color: var(--faint); margin-top: 12px; line-height: 1.55; }
 @media (max-width: 640px) { .dbl { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
 
+/* ---------- marrow score ---------- */
+.scoregrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+@media (max-width: 640px) { .scoregrid { grid-template-columns: minmax(0, 1fr); } .scale span { white-space: normal; line-height: 1.15; } }
+.sbox { background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; min-width: 0; }
+.sbox .lbl { font-size: 11px; color: var(--dim); font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+.sbox .big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 6px 0 4px; }
+.sbox .big b { font-family: var(--mono); font-size: 48px; font-weight: 850; letter-spacing: -2px; line-height: 1; }
+.sbox .big small { font-family: var(--mono); font-size: 16px; color: var(--faint); }
+.sbox .pill { font-size: 12.5px; font-weight: 850; letter-spacing: 1px; padding: 6px 12px; border-radius: 8px; white-space: nowrap; }
+.sbox .sub2 { font-size: 12.5px; color: var(--dim); line-height: 1.5; margin-top: 6px; }
+.scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; margin-top: 12px; }
+.scale span { font-size: 9.5px; font-weight: 800; letter-spacing: 0.4px; text-align: center; padding: 5px 2px; border-radius: 5px;
+  background: rgba(255,255,255,0.04); color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scale span.on { color: #071510; }
+.parts { margin-top: 10px; display: grid; gap: 7px; }
+.part { display: grid; grid-template-columns: minmax(0, 1fr) 38px; gap: 8px; align-items: center; font-size: 12px; color: var(--dim); }
+.part .pb { grid-column: 1 / -1; height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; margin-top: -3px; }
+.part .pb i { display: block; height: 100%; border-radius: 2px; }
+.part .pv { font-family: var(--mono); font-weight: 800; text-align: right; color: var(--text); }
+/* ---------- market backdrop ---------- */
+.mood { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 11px 14px; background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; font-size: 13.5px; line-height: 1.5; }
+.mood .tag { font-size: 11.5px; font-weight: 850; letter-spacing: 1px; padding: 5px 10px; border-radius: 7px; white-space: nowrap; }
+.mkidx { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 10px 0 4px; }
+@media (max-width: 640px) { .mkidx { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mkidx div { background: var(--panel2); border-radius: 10px; padding: 8px 11px; font-size: 11px; color: var(--faint); font-weight: 700; min-width: 0; }
+.mkidx div b { display: block; font-family: var(--mono); font-size: 14px; margin-top: 3px; }
+.newsitem .hit { font-size: 10px; font-weight: 850; letter-spacing: 0.8px; color: var(--mint); margin-right: 6px; }
+.tone { font-size: 10.5px; font-weight: 800; margin-left: 6px; }
+
 /* ---------- analyst skills ---------- */
 .skillgroup { font-size: 10.5px; font-weight: 800; letter-spacing: 1.3px; text-transform: uppercase; color: var(--faint); margin: 16px 0 8px; }
 .skillgroup:first-child { margin-top: 0; }
@@ -383,6 +412,16 @@ td.hl { background: var(--mint-dim); color: var(--mint); font-weight: 800; }
         </div>
         <div class="rangebar"><div class="fill" id="r-rangedot" style="left:50%"></div></div>
         <div class="rangelbl"><span id="r-lo"></span><span style="color:var(--faint)">52-week range</span><span id="r-hi"></span></div>
+      </div>
+
+      <div class="card" id="scorecard">
+        <h3>Marrow Score <span class="sub">overall score + buy/sell score</span></h3>
+        <div id="score"></div>
+      </div>
+
+      <div class="card" id="mktcard">
+        <h3>Market Backdrop <span class="sub" id="mktwhen">the market this stock is trading in</span></h3>
+        <div id="mkt"></div>
       </div>
 
       <div class="card">
@@ -641,14 +680,32 @@ const INDICES = [['SPY', 'S&P 500 · SPY'], ['QQQ', 'NASDAQ 100 · QQQ'], ['DIA'
 let watchlist = JSON.parse(localStorage.getItem('marrowWatchlist') || '["AAPL","NVDA","MSFT","TSLA"]');
 const saveWatch = () => localStorage.setItem('marrowWatchlist', JSON.stringify(watchlist));
 
+/* Market-wide data, shared by the dashboard, the research view, and every analyst prompt. */
+const market = { indices: null, news: null, idxAt: 0, newsAt: 0 };
+async function loadIndices() {
+  const out = await Promise.all(INDICES.map(async ([s, lbl]) => {
+    try { return { s, lbl, q: await fj('/quote?symbol=' + s) }; } catch (e) { return { s, lbl, q: null }; }
+  }));
+  if (out.some(x => x.q && x.q.c)) { market.indices = out; market.idxAt = Date.now(); }
+  return out;
+}
+async function loadMktNews() {
+  const news = await fj('/news?category=general');
+  market.news = Array.isArray(news) ? news : []; market.newsAt = Date.now();
+  return market.news;
+}
+// Research calls this: reuse what the dashboard already loaded unless it's over 10 minutes old.
+async function ensureMarket() {
+  const stale = at => Date.now() - at > 10 * 60e3;
+  await Promise.all([
+    stale(market.idxAt) ? loadIndices().catch(() => {}) : null,
+    stale(market.newsAt) ? loadMktNews().catch(() => {}) : null,
+  ]);
+}
+
 async function refreshIndices() {
   const el = document.getElementById('indices');
-  const out = await Promise.all(INDICES.map(async ([s, lbl]) => {
-    try {
-      const q = await fj('/quote?symbol=' + s);
-      return { lbl, q };
-    } catch (e) { return { lbl, q: null }; }
-  }));
+  const out = await loadIndices();
   el.innerHTML = out.map(({ lbl, q }) => `
     <div class="idx">
       <div class="lbl">${lbl}</div>
@@ -685,7 +742,7 @@ function goResearch(s) { setTab('research'); document.getElementById('rsym').val
 
 async function refreshMktNews() {
   try {
-    const news = await fj('/news?category=general');
+    const news = await loadMktNews();
     document.getElementById('mktnews').innerHTML = (news || []).slice(0, 8).map(n => `
       <div class="newsitem">
         <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.headline)}</a>
@@ -887,6 +944,7 @@ async function research() {
       fj('/stock/recommendation?symbol=' + t).catch(() => []),
       fj('/stock/earnings?symbol=' + t).catch(() => []),
       fj(`/company-news?symbol=${t}&from=${dstr(from)}&to=${dstr(to)}`).catch(() => []),
+      ensureMarket(),
     ]);
     if (!quote || !quote.c) throw new Error('no quote for "' + t + '" — check the ticker (US-listed only on free Finnhub)');
     lastR = { t, quote, profile: profile || {}, m: (metrics && metrics.metric) || {}, rec: rec || [], eps: eps || [], news: news || [] };
@@ -1000,13 +1058,15 @@ function renderResearch(news) {
   document.getElementById('chips').innerHTML = [
     'Why is it moving?', '12-month price scenarios?', 'Bull case vs bear case?',
     'Is the valuation justified?', 'Biggest risks and sell triggers?',
-    'How did the last earnings look?', 'Would you hold this for 5 years?',
+    'How did the last earnings look?', 'Would you hold this for 5 years?', 'How is the market today?',
   ].map(q => `<span class="chip" onclick="askChip(this)">${q}</span>`).join('');
 
   // computed analysis for this ticker: doubling odds, then the skills panel (opens on the Buffett Lens)
   lastR.analysis = {};
   dcfIn = null;
   renderDouble();
+  renderMarket();
+  renderScore();
   storeDcf(lastR, dcfCompute(lastR));
   renderSkills();
 }
@@ -1053,6 +1113,12 @@ function localAnalyst(q) {
     const lastE = d.eps && d.eps[0];
     if (lastE && num(lastE.surprisePercent) != null)
       s += `- **Last earnings:** ${lastE.surprisePercent >= 0 ? 'beat' : 'missed'} by ${Math.abs(lastE.surprisePercent).toFixed(1)}% (${lastE.period}).\n`;
+    const mr = d.market;
+    if (mr && mr.rel != null)
+      s += `- **Versus the market:** the S&P 500 is ${mr.spyDp >= 0 ? '+' : ''}${mr.spyDp.toFixed(2)}% today, so ${d.t} is ` +
+        (Math.abs(mr.rel) < 0.5 ? `moving with the market: most of today's move is the tape, not the company.\n` : `${mr.rel > 0 ? 'beating' : 'lagging'} it by ${Math.abs(mr.rel).toFixed(2)} points: something company-specific is going on.\n`);
+    if (mr && mr.related.length)
+      s += `- **In today's market headlines:**\n` + mr.related.slice(0, 3).map(n => `  - ${n.headline} (${n.source || ''})`).join('\n') + '\n';
     s += `\nOne honest gap: I can't see X/Reddit/TikTok chatter from here — if this is a retail-narrative move, the social side is your homework.`;
     secs.push(s);
   }
@@ -1149,6 +1215,27 @@ function localAnalyst(q) {
           (pe != null && pe > 30 ? `at ${f0(pe)}× earnings, time has to do a lot of work.` : `and the current price doesn't demand perfection.`)
         : `Business quality (${pillars[1].v ?? '—'}/100 — ${pillars[1].why}) is the pillar long holds live or die on, and it's not elite here. A 5-year hold is a bet that improves.`) +
       `\n\nA useful test: if this stock dropped 40% tomorrow with no news, would the fundamentals above make you want more, or make you want out?`);
+  }
+  if (has('market', 'macro', 'index', 's&p', 'nasdaq', 'dow', 'headline', 'economy')) {
+    const mr = d.market;
+    if (!mr) secs.push(`## The market today\nMarket data didn't load this time. Try Analyze again in a minute.`);
+    else {
+      let s = `## The market today: ${mr.mood[0].toLowerCase()}\n`;
+      s += mr.idx.map(x => `- **${x.lbl.split(' · ')[0]}** ${num(x.q.dp) >= 0 ? '+' : ''}${num(x.q.dp)?.toFixed(2)}% ($${x.q.c.toFixed(2)})`).join('\n') + '\n';
+      if (mr.rel != null) s += `\n${d.t} is ${d.quote.dp >= 0 ? '+' : ''}${d.quote.dp?.toFixed(2)}% today, ${Math.abs(mr.rel) < 0.5 ? 'in line with' : mr.rel > 0 ? Math.abs(mr.rel).toFixed(2) + ' points ahead of' : Math.abs(mr.rel).toFixed(2) + ' points behind'} the S&P 500.\n`;
+      if (mr.headlines.length) s += `\n**Top market headlines** (tone: ${toneWord(mr.headTone.tone)}):\n` + mr.headlines.slice(0, 5).map(n => `- ${n.headline} (${n.source || ''})`).join('\n');
+      s += mr.related.length ? `\n\n${mr.related.length} of them mention ${d.t}.` : `\n\nNone of today's market-wide headlines mention ${d.t}.`;
+      secs.push(s);
+    }
+  }
+  if (has('score', 'buy or', 'buy/sell', 'should i buy', 'double', '2x', '2×', 'odds')) {
+    const sc = d.score || marrowScore(d);
+    secs.push(`## Marrow Score\n**Overall ${sc.overall ?? '—'}/100 (${sc.grade[0].toLowerCase()})**, built from:\n` +
+      sc.parts.map(x => `- ${x.name}: **${x.v ?? '—'}** (${Math.round(x.w * 100)}% weight, ${x.why})`).join('\n') +
+      (sc.bs ? `\n\n**Buy/Sell score: ${Math.round(sc.odds * 100)}%, ${sc.bs[1]}.** That's the modeled chance ${d.t} is worth ${money(d.quote.c * 2)} or more in 5 years. ` +
+        `An S&P 500 index fund scores about ${Math.round(MARKET_ODDS * 100)}% on the same model, so anything under that is a worse 2× bet than the index.`
+        : `\n\nNo Buy/Sell score: the free data lacks the growth history the doubling model needs.`) +
+      `\n\nIt's a screen from live numbers, not advice.`);
   }
   if (has('grow')) {
     secs.push(`## Growth\nRevenue ${g != null ? (g >= 0 ? '+' : '') + f0(g) + '% TTM YoY' : 'growth unreported'}${eg != null ? `, EPS ${eg >= 0 ? '+' : ''}${f0(eg)}%` : ''}${num(m.revenueGrowth5Y) != null ? `, 5-year average ${f0(m.revenueGrowth5Y)}%/yr` : ''}. Growth pillar: **${pillars[0].v ?? '—'}/100**.`);
@@ -1252,6 +1339,21 @@ async function claudeStream(system, messages, onText, maxTokens = 4000, signal) 
   return text;
 }
 
+// The market the stock trades in, compact enough for every prompt.
+function marketBrief(d) {
+  const r = d.market || marketRead(d);
+  if (!r) return null;
+  const day = n => new Date(n.datetime * 1000).toISOString().slice(0, 10);
+  return {
+    mood: r.mood[0],
+    indexes_today: r.idx.map(x => ({ etf: x.s, name: x.lbl.split(' · ')[0], price: x.q.c, change_pct: x.q.dp })),
+    stock_vs_sp500_today_pts: r.rel != null ? +r.rel.toFixed(2) : null,
+    market_headline_tone: toneWord(r.headTone.tone),
+    headlines_mentioning_this_stock: r.related.slice(0, 5).map(n => ({ headline: n.headline, source: n.source, date: day(n) })),
+    top_market_headlines: r.headlines.slice(0, 10).map(n => ({ headline: n.headline, source: n.source, date: day(n) })),
+  };
+}
+
 /* What every Claude call sees: the analyst brief, the live data, and Marrow's own computed analysis. */
 function analystSystem(d) {
   const analysis = d.analysis && Object.keys(d.analysis).length
@@ -1260,6 +1362,8 @@ function analystSystem(d) {
   return `You are Marrow, a personal AI investment analyst — sharp, data-first, and honest about uncertainty. ` +
     `You are embedded in a research terminal with NO web access. The user is looking at ${d.t} (${d.profile.name || ''}). ` +
     `Use the LIVE data below (Finnhub, pulled seconds ago) as the verified source for price and fundamentals, plus your own knowledge of the company. ` +
+    `It includes market_backdrop: today's index moves and market-wide headlines. Read them, say when the stock is just moving with the market, and connect any headline that touches this company or its industry. ` +
+    `Marrow's own Overall Score and Buy/Sell score (the modeled chance of a 2x in 5 years) are in the computed analysis; refer to them by name when you rate the stock. ` +
     `Anything you cannot support from either, label [UNVERIFIED], and note your knowledge cutoff where it matters. ` +
     `Be direct and specific: numbers over adjectives, always both sides of a trade, concrete triggers over vague hedging. ` +
     `Keep answers tight (under ~400 words unless asked for depth). Use markdown headers/tables/lists where they help. ` +
@@ -1269,6 +1373,7 @@ function analystSystem(d) {
       quote: d.quote, profile: d.profile, metrics_ttm: d.m,
       analyst_recommendations: d.rec.slice(0, 2), eps_surprises: d.eps.slice(0, 4),
       recent_news: (d.news || []).slice(0, 6).map(n => ({ headline: n.headline, source: n.source, date: new Date(n.datetime * 1000).toISOString().slice(0, 10) })),
+      market_backdrop: marketBrief(d),
     }, null, 1) + analysis;
 }
 
@@ -1372,6 +1477,153 @@ function renderDouble() {
     </div>
     <div class="fineprint">A probability model, not a forecast. Returns are treated as a lognormal path: expected return is built from the company's own growth record, dividend and valuation; volatility is estimated from its beta and size, because free data has no price history. Real markets have fatter tails, so treat this as a sense of the odds, not a promise.</div>`;
   d.analysis.double_in_5y = { probability: +o.p.toFixed(3), expected_return_per_year: +o.mu.toFixed(4), needed_per_year: +DOUBLE_NEED.toFixed(4), volatility: +o.sigma.toFixed(3), price_range_5y_p10_p90: [+o.lo.toFixed(2), +o.hi.toFixed(2)] };
+}
+
+/* ================= market backdrop =================
+   Reads the market the stock trades in: the four index ETFs, today's market-wide headlines,
+   and which of them touch this company. Headline tone is a word count, not a language model. */
+const TONE_UP = ['beat','beats','surge','surges','soar','soars','jump','jumps','rally','rallies','record','upgrade','upgraded','upgrades',
+  'raise','raises','raised','gain','gains','rise','rises','rising','strong','stronger','outperform','bullish','tops','top','wins','win',
+  'approval','approved','expands','boost','boosts','climb','climbs','rebound','rebounds','optimism','growth','profit','beat-and-raise','buyback'];
+const TONE_DOWN = ['miss','misses','missed','plunge','plunges','fall','falls','fell','drop','drops','slump','slumps','downgrade','downgraded',
+  'cut','cuts','lawsuit','sued','probe','investigation','recall','weak','weaker','loss','losses','warns','warning','bearish','selloff',
+  'sell-off','layoffs','decline','declines','fears','fear','tumble','tumbles','sink','sinks','slashes','fraud','ban','tariff','tariffs',
+  'slowdown','recession','crash','halt','halts','bankruptcy','default','delay','delays','worst','slides','slide'];
+function toneOf(text) {
+  const w = String(text || '').toLowerCase().match(/[a-z][a-z-]*/g) || [];
+  let up = 0, dn = 0;
+  for (const x of w) { if (TONE_UP.includes(x)) up++; else if (TONE_DOWN.includes(x)) dn++; }
+  return up + dn ? (up - dn) / (up + dn) : 0;
+}
+function newsTone(list) {
+  const scored = (list || []).map(n => toneOf(n.headline)).filter(v => v !== 0);
+  if (!scored.length) return { tone: null, n: 0, up: 0, down: 0 };
+  return { tone: scored.reduce((a, b) => a + b, 0) / scored.length, n: scored.length,
+    up: scored.filter(v => v > 0).length, down: scored.filter(v => v < 0).length };
+}
+const toneWord = v => v == null ? 'no clear tone' : v >= 0.25 ? 'positive' : v <= -0.25 ? 'negative' : 'mixed';
+const toneCol = v => v == null ? 'var(--faint)' : v >= 0.25 ? 'var(--mint)' : v <= -0.25 ? 'var(--red)' : 'var(--amber)';
+const GENERIC = new Set(['the', 'first', 'american', 'united', 'general', 'national', 'international', 'global', 'new']);
+function relatedTo(d, n) {
+  if ((n.related || '').split(',').map(x => x.trim().toUpperCase()).includes(d.t)) return true;
+  const text = (n.headline || '') + ' ' + (n.summary || '');
+  if (d.t.length >= 2 && new RegExp('(^|[^A-Za-z])\\$?' + d.t.replace(/[.^$*+?()[\]{}|\\-]/g, '\\$&') + '([^A-Za-z]|$)').test(text)) return true;
+  const word = String(d.profile.name || '').split(/[\s,.]+/)[0];
+  return word.length >= 4 && !GENERIC.has(word.toLowerCase()) && new RegExp('\\b' + word.replace(/[^A-Za-z0-9]/g, '') + '\\b', 'i').test(text);
+}
+function marketRead(d) {
+  const idx = (market.indices || []).filter(x => x.q && x.q.c);
+  const news = market.news || [];
+  if (!idx.length && !news.length) return null;
+  const moves = idx.map(x => num(x.q.dp)).filter(v => v != null);
+  const avg = moves.length ? moves.reduce((a, b) => a + b, 0) / moves.length : null;
+  const ups = moves.filter(v => v > 0).length;
+  const spy = idx.find(x => x.s === 'SPY');
+  const spyDp = spy ? num(spy.q.dp) : null, stockDp = num(d.quote.dp);
+  const mood = avg == null ? ['NO INDEX DATA', 'var(--faint)'] : avg >= 0.5 ? ['RISK-ON', 'var(--mint)'] : avg <= -0.5 ? ['RISK-OFF', 'var(--red)'] :
+    ups >= 3 ? ['LEANING UP', 'var(--mint)'] : ups <= 1 ? ['LEANING DOWN', 'var(--amber)'] : ['MIXED', 'var(--amber)'];
+  const related = news.filter(n => relatedTo(d, n));
+  const headTone = newsTone(news.slice(0, 20));
+  return { idx, avg, ups, total: moves.length, spyDp, stockDp, rel: spyDp != null && stockDp != null ? stockDp - spyDp : null,
+    mood, headlines: news, related, headTone };
+}
+function renderMarket() {
+  const d = lastR, box = document.getElementById('mkt');
+  const r = d.market = marketRead(d);
+  if (!r) { box.innerHTML = '<div class="empty">Couldn\'t load market data just now — the stock analysis below doesn\'t depend on it.</div>'; return; }
+  const ago = market.newsAt ? Math.max(0, Math.round((Date.now() - Math.min(market.newsAt, market.idxAt || market.newsAt)) / 60e3)) : null;
+  document.getElementById('mktwhen').textContent = ago == null ? 'live' : ago < 1 ? 'updated just now' : `updated ${ago} min ago`;
+  let line = '';
+  if (r.avg != null) line += `${r.ups} of ${r.total} major indexes are up today (average ${r.avg >= 0 ? '+' : ''}${r.avg.toFixed(2)}%). `;
+  if (r.rel != null) line += Math.abs(r.rel) < 0.5
+    ? `<b>${esc(d.t)}</b> is moving with the market (${r.stockDp >= 0 ? '+' : ''}${r.stockDp.toFixed(2)}% vs S&amp;P ${r.spyDp >= 0 ? '+' : ''}${r.spyDp.toFixed(2)}%), so today's move is mostly the tape.`
+    : `<b>${esc(d.t)}</b> is ${r.rel > 0 ? 'beating' : 'lagging'} the S&amp;P by ${Math.abs(r.rel).toFixed(2)} points today (${r.stockDp >= 0 ? '+' : ''}${r.stockDp.toFixed(2)}% vs ${r.spyDp >= 0 ? '+' : ''}${r.spyDp.toFixed(2)}%), so something company-specific is in play.`;
+  if (r.headTone.n) line += ` Market headlines read <b style="color:${toneCol(r.headTone.tone)}">${toneWord(r.headTone.tone)}</b> (${r.headTone.up} upbeat, ${r.headTone.down} downbeat).`;
+  const tiles = r.idx.map(x => `<div>${esc(x.lbl.split(' · ')[0])}<b>${chgHtml(num(x.q.d), num(x.q.dp), true)}</b></div>`).join('');
+  const rel = r.related.slice(0, 3), restHeads = r.headlines.filter(n => !rel.includes(n)).slice(0, 5 - rel.length);
+  const item = (n, hit) => {
+    const t = toneOf(n.headline);
+    return `<div class="newsitem">${hit ? `<span class="hit">MENTIONS ${esc(d.t)}</span>` : ''}<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.headline)}</a>
+      <div class="newsmeta">${esc(n.source || '')} · ${new Date(n.datetime * 1000).toLocaleString()}${t ? `<span class="tone" style="color:${toneCol(t)}">${t > 0 ? '▲ upbeat' : '▼ downbeat'}</span>` : ''}</div></div>`;
+  };
+  box.innerHTML = `
+    <div class="mood"><span class="tag" style="color:${r.mood[1]};background:color-mix(in srgb, ${r.mood[1]} 14%, transparent)">${r.mood[0]}</span><span>${line}</span></div>
+    ${tiles ? `<div class="mkidx">${tiles}</div>` : ''}
+    ${rel.length || restHeads.length ? `<div style="margin-top:8px">${rel.map(n => item(n, true)).join('')}${restHeads.map(n => item(n, false)).join('')}</div>` : ''}
+    <div class="fineprint">${r.related.length ? `${r.related.length} of today's market headlines mention ${esc(d.t)}.` : `None of today's market-wide headlines mention ${esc(d.t)}.`} The AI analyst and every skill below read this backdrop too.</div>`;
+}
+
+/* ================= Marrow Score =================
+   Overall score: one 0-100 number that blends the business (quality rating), the 5-year upside
+   (doubling odds), Wall Street's view, and the tone of its news.
+   Buy/Sell score: the modeled chance the stock is worth 2x today's price in 5 years. */
+// Lognormal odds of doubling in 5 years from an expected yearly return and volatility.
+const oddsFrom = (mu, sigma) => 1 - normCdf((Math.LN2 - 5 * (Math.log(1 + mu) - sigma * sigma / 2)) / (sigma * Math.sqrt(5)));
+const MARKET_ODDS = oddsFrom(0.10, 0.16);   // a plain S&P 500 index fund: ~10%/yr, ~16% volatility
+const BUYSELL = [[0.50, 'STRONG BUY', '#2de0a5'], [0.33, 'BUY', '#7ee8c4'], [0.18, 'HOLD', '#ffb454'], [0.08, 'SELL', '#ff8a95'], [-1, 'STRONG SELL', '#ff5c6c']];
+const buySellOf = p => BUYSELL.find(b => p >= b[0]);
+function marrowScore(d) {
+  const { composite } = computePillars(d.m);
+  const o = doubleOdds(d);
+  const rc = d.rec && d.rec[0];
+  const tot = rc ? rc.strongBuy + rc.buy + rc.hold + rc.sell + rc.strongSell : 0;
+  const street = tot ? Math.round((rc.strongBuy + rc.buy * 0.75 + rc.hold * 0.5 + rc.sell * 0.25) / tot * 100) : null;
+  const own = newsTone(d.news || []), rel = d.market ? newsTone(d.market.related) : { n: 0 };
+  const toneN = own.n + rel.n;
+  const tone = toneN ? ((own.tone ?? 0) * own.n + (rel.tone ?? 0) * rel.n) / toneN : null;
+  const parts = [
+    { key: 'business', name: 'Business quality & value', v: composite, w: 0.40, why: 'the four-pillar Quality Rating' },
+    { key: 'upside', name: '5-year upside', v: o.ok ? Math.round(clamp(o.p / 0.5, 0, 1) * 100) : null, w: 0.35, why: o.ok ? `${Math.round(o.p * 100)}% chance of 2× (50%+ scores 100)` : 'not enough data' },
+    { key: 'street', name: 'Wall Street view', v: street, w: 0.15, why: tot ? `${tot} analysts` : 'no coverage' },
+    // a lone headline only nudges the score; it takes 4+ to move it the full range
+    { key: 'news', name: 'News tone', v: tone == null ? null : Math.round(clamp(50 + tone * 45 * Math.min(1, toneN / 4), 0, 100)), w: 0.10,
+      why: toneN ? `${toneN} headline${toneN === 1 ? '' : 's'}, ${toneWord(tone)}` : 'no clear headlines' },
+  ];
+  const have = parts.filter(x => x.v != null), wsum = have.reduce((a, x) => a + x.w, 0);
+  const overall = have.length && have.some(x => x.key === 'business' || x.key === 'upside')
+    ? Math.round(have.reduce((a, x) => a + x.v * x.w, 0) / wsum) : null;
+  const grade = overall == null ? ['NO DATA', 'var(--faint)'] : overall >= 75 ? ['EXCELLENT', 'var(--mint)'] : overall >= 60 ? ['GOOD', 'var(--mint)'] :
+    overall >= 45 ? ['FAIR', 'var(--amber)'] : overall >= 30 ? ['WEAK', 'var(--red)'] : ['POOR', 'var(--red)'];
+  return { overall, grade, parts, odds: o.ok ? o.p : null, bs: o.ok ? buySellOf(o.p) : null };
+}
+function renderScore() {
+  const d = lastR, sc = marrowScore(d), box = document.getElementById('score');
+  const when = new Date(); when.setFullYear(when.getFullYear() + 5);
+  const whenTxt = when.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+  const mk = Math.round(MARKET_ODDS * 100);
+  const pc = sc.odds == null ? null : Math.round(sc.odds * 100);
+  const bsTxt = sc.bs == null ? '' : pc >= mk * 1.5 ? `about ${(sc.odds / MARKET_ODDS).toFixed(1)}× the odds of an S&P 500 index fund (${mk}%).`
+    : pc >= mk * 0.9 ? `about the same as an S&P 500 index fund (${mk}%).` : `below an S&P 500 index fund's ${mk}%, so the index is the better 2× bet.`;
+  box.innerHTML = `
+    <div class="scoregrid">
+      <div class="sbox">
+        <div class="lbl">Overall score</div>
+        <div class="big"><b style="color:${sc.grade[1]}">${sc.overall ?? '—'}</b><small>/100</small>
+          <span class="pill" style="color:${sc.grade[1]};background:color-mix(in srgb, ${sc.grade[1]} 14%, transparent)">${sc.grade[0]}</span></div>
+        <div class="parts">${sc.parts.map(x => `
+          <div class="part"><span>${esc(x.name)} <span style="color:var(--faint)">· ${Math.round(x.w * 100)}% · ${esc(x.why)}</span></span><span class="pv">${x.v ?? '—'}</span>
+            <div class="pb"><i style="width:${x.v || 0}%;background:${pillarColor(x.v)}"></i></div></div>`).join('')}</div>
+      </div>
+      <div class="sbox">
+        <div class="lbl">Buy / Sell score <span style="color:var(--faint);letter-spacing:0;text-transform:none;font-weight:600">· chance it 2×'s in 5 years</span></div>
+        ${sc.bs == null ? `<div class="big"><b style="color:var(--faint)">—</b><span class="pill" style="color:var(--faint);background:var(--panel)">NOT ENOUGH DATA</span></div>
+          <div class="sub2">The free data has no growth history for ${esc(d.t)}, so the doubling odds can't be modeled.</div>` : `
+        <div class="big"><b style="color:${sc.bs[2]}">${pc}<small style="font-size:22px;color:inherit">%</small></b>
+          <span class="pill" style="color:${sc.bs[2]};background:color-mix(in srgb, ${sc.bs[2]} 15%, transparent)">${sc.bs[1]}</span></div>
+        <div class="sub2">Modeled chance ${esc(d.t)} is worth <b>${money(d.quote.c * 2)}</b>+ by ${esc(whenTxt)}: ${bsTxt}</div>
+        <div class="scale">${BUYSELL.slice().reverse().map((b, i, a) => `<span class="${b === sc.bs ? 'on' : ''}" style="${b === sc.bs ? 'background:' + b[2] : ''}"
+          title="${b[1]}: ${b[0] < 0 ? 'under ' + Math.round(a[i + 1][0] * 100) + '%' : Math.round(b[0] * 100) + '%+'}">${b[1]}</span>`).join('')}</div>
+        <div class="sub2" style="font-size:11.5px;color:var(--faint)">Strong Sell &lt;8% · Sell 8% · Hold 18% · Buy 33% · Strong Buy 50%+</div>`}
+      </div>
+    </div>
+    <div class="fineprint">The overall score blends the four parts above (missing parts are left out and the rest re-weighted). The Buy/Sell score is the doubling model further down. Both are computed from live data, not advice: they're a screen to start your own research.</div>`;
+  d.analysis.marrow_score = {
+    overall: sc.overall, grade: sc.grade[0],
+    parts: Object.fromEntries(sc.parts.map(x => [x.key, { score: x.v, weight: x.w }])),
+    buy_sell: sc.bs ? { label: sc.bs[1], chance_of_2x_in_5y: +sc.odds.toFixed(3), sp500_index_chance: +MARKET_ODDS.toFixed(3),
+      scale: 'STRONG SELL <8%, SELL 8-18%, HOLD 18-33%, BUY 33-50%, STRONG BUY 50%+' } : null,
+  };
+  lastR.score = sc;
 }
 
 /* ================= Buffett lens =================
