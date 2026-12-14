@@ -265,7 +265,8 @@
       color: var(--muted); border: 1px solid var(--border2); border-radius: 6px; background: var(--panel);
     }
     .stocksnote b { display: block; color: var(--gold); font-weight: 400; letter-spacing: 1.5px; margin-bottom: 6px; }
-    body.v-stocks #setupBanner { display: none !important; }
+    body.v-stocks #setupBanner, body.v-clips #setupBanner { display: none !important; }
+    .stocksnote a { color: var(--gold); }
     .brainnote { font-size: 10.5px; color: var(--gold); letter-spacing: 0.5px; line-height: 1.5; margin: -4px 0 10px; }
     .loop.arm .lt { color: var(--green); }
     .loop.arm .box { border-color: var(--green); background: rgba(55,232,163,0.25); }
@@ -331,7 +332,7 @@
       .views { order: 10; width: 100%; }
       .vtab { flex: 1; padding: 9px 6px; }
       /* the stock terminal fills the screen under the header */
-      body.v-stocks { height: 100dvh; overflow: hidden; }
+      body.v-stocks, body.v-clips { height: 100dvh; overflow: hidden; }
     }
   </style>
 </head>
@@ -343,6 +344,7 @@
     <nav class="views" role="tablist" aria-label="JARVIS views">
       <button class="vtab active" role="tab" aria-selected="true" data-view="command" id="vtCommand">◆ COMMAND</button>
       <button class="vtab" role="tab" aria-selected="false" data-view="stocks" id="vtStocks">▲ STOCKS</button>
+      <button class="vtab" role="tab" aria-selected="false" data-view="clips" id="vtClips">✂ CLIPS</button>
     </nav>
     <div class="ticker" id="ticker"></div>
     <div class="clock">
@@ -418,6 +420,14 @@
     <div class="stocksnote" id="stocksNote" hidden>
       <b>STOCKS RUN IN THE MY APPS COPY OF JARVIS.</b>
       The stock terminal (Marrow) pulls live quotes from Finnhub, and pages hosted inside Claude can't reach outside sites or embed other apps. Open JARVIS from My Apps and the STOCKS tab opens Marrow right here.
+    </div>
+  </section>
+
+  <!-- ═══ CLIPS: the Clip hunter (loaded on first open) ═══ -->
+  <section class="stocks" id="clipsView" role="tabpanel" aria-label="Clips" hidden>
+    <div class="stocksnote" id="clipsNote" hidden>
+      <b>CLIP HUNTER OPENS IN ITS OWN PAGE IN CLAUDE.</b>
+      It hunts streams through your vidIQ connector and keeps the clip storage, which a page can only do as its own artifact. <a id="clipsLink" href="#" target="_blank" rel="noopener">Open Clip hunter</a>
     </div>
   </section>
 
@@ -1339,7 +1349,7 @@ function orbBusy(on){ busySpeed = on ? 1 : 0; }
 let curSpeed = 0;
 function drawOrb(){
   const W = canvas.width, H = canvas.height;
-  if(!W || !H || view === 'stocks'){ requestAnimationFrame(drawOrb); return; }
+  if(!W || !H || view !== 'command'){ requestAnimationFrame(drawOrb); return; }
   g.clearRect(0,0,W,H);
   curSpeed += ((busySpeed?0.02:0.004) - curSpeed) * 0.05;
   angle += curSpeed;
@@ -1739,24 +1749,25 @@ $('#importFile').addEventListener('change', e => {
 
 [settingsOverlay, brainOverlay, starOverlay].forEach(o => o.addEventListener('click', e => { if(e.target===o) o.classList.remove('show'); }));
 
-/* ── VIEWS: COMMAND ↔ STOCKS ── */
-// STOCKS embeds the Marrow terminal from My Apps. It loads on first open and stays
-// loaded, so switching tabs keeps its place. #stocks in the URL opens straight to it.
+/* ── VIEWS: COMMAND ↔ STOCKS ↔ CLIPS ── */
+// STOCKS embeds the Marrow terminal and CLIPS the Clip hunter, both from My Apps. Each loads
+// on first open and stays loaded, so switching tabs keeps its place. #stocks / #clips open straight to one.
 let view = 'command';
 const MARROW_SRC = '../marrow/index.html';
+const CLIPS_SRC = '../clips/index.html';
+const CLIPS_CLAUDE = 'https://claude.ai/artifact/6vgADC9hXgC8DXhhLZtwW5';   // the Clip hunter's own page in Claude, where vidIQ is reachable
+const VIEWS = { stocks: { el: '#stocksView', open: () => openMarrow() }, clips: { el: '#clipsView', open: () => openClips() } };
 function setView(v){
-  view = v === 'stocks' ? 'stocks' : 'command';
-  const stocks = view === 'stocks';
-  document.body.classList.toggle('v-stocks', stocks);
-  $('#stocksView').hidden = !stocks;
-  $('.grid').hidden = stocks;
+  view = VIEWS[v] ? v : 'command';
+  for(const k in VIEWS){ document.body.classList.toggle('v-' + k, view === k); $(VIEWS[k].el).hidden = view !== k; }
+  $('.grid').hidden = view !== 'command';
   document.querySelectorAll('.vtab').forEach(b => {
     const on = b.dataset.view === view;
     b.classList.toggle('active', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
-  if(stocks) openMarrow(); else sizeOrb();
-  const want = stocks ? '#stocks' : '';
+  if(VIEWS[view]) VIEWS[view].open(); else sizeOrb();
+  const want = view === 'command' ? '' : '#' + view;
   if(location.hash !== want){
     try { history.replaceState(null, '', want || location.pathname + location.search); } catch {}
   }
@@ -1775,8 +1786,22 @@ function openMarrow(){
   f.src = MARROW_SRC;
   $('#stocksView').appendChild(f);
 }
+function openClips(){
+  if(engine.inClaude){
+    $('#clipsNote').hidden = false;
+    const a = $('#clipsLink');
+    if(CLIPS_CLAUDE){ a.href = CLIPS_CLAUDE; } else { a.removeAttribute('href'); a.textContent = 'Open Clip hunter from My Apps.'; }
+    return;
+  }
+  if($('#clipsFrame')) return;
+  const f = document.createElement('iframe');
+  f.id = 'clipsFrame';
+  f.title = 'Clip hunter';
+  f.src = CLIPS_SRC;
+  $('#clipsView').appendChild(f);
+}
 document.querySelectorAll('.vtab').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
-window.addEventListener('hashchange', () => setView(location.hash === '#stocks' ? 'stocks' : 'command'));
+window.addEventListener('hashchange', () => setView(location.hash.slice(1) || 'command'));
 
 /* ── CLAUDE ENGINE ── */
 // Each capability lights up on its own as it resolves; null means this view can't run it.
@@ -1812,7 +1837,7 @@ renderHistory();
 renderAll();
 if(!state.history.length) greet();
 autoGrow();
-if(location.hash === '#stocks') setView('stocks');
+if(VIEWS[location.hash.slice(1)]) setView(location.hash.slice(1));
 </script>
 </body>
 </html>

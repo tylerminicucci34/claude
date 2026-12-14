@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#050508">
+<title>Clip hunter</title>
+<meta name="claude:search" content="A dark sci-fi clipping console that hunts the newest livestreams of chosen streamers, finds the moments where viewers reacted most, cuts them into vertical short clips and stores them in a library. A row of upcoming 7 am, noon and 9 pm post slots shows the queue, a chart shows reaction spikes across a stream, and a live log shows each step. Also known as a stream clipper, highlight finder or clip scheduler.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work tool, JARVIS command-center night
+   IDEA a broadcast clip desk: a posting rundown on top, a reaction meter, a tape library
+   PICTURE the next six post slots as a rundown strip, then the chat-spike trace of the stream
+   COLOUR near-black ground, cool ink, gold for queued/clipped, red for live/hunt, cyan for data
+   TYPE system mono throughout (JARVIS)
+   LAYOUT laptop: title row with credits + hunt; slot strip full width; spikes left, log right; library grid.
+          phone: title, hunt, slot strip 2-up, spikes, log, library */
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+:root{color-scheme:dark;--bg:#050508;--panel:#0a0a11;--panel2:#0e0e17;--line:#1d1d2c;--line2:#2a2a40;--ink:#d8dcec;--dim:#8a8fa8;--faint:#5c6078;--gold:#ffd257;--red:#ff5c6a;--cyan:#34c8ff;--green:#37e8a3;--purple:#a97fff;--mono:'SF Mono',ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+html,body{margin:0}
+body{background:radial-gradient(1100px 500px at 50% -10%,rgba(124,77,255,.08),transparent 60%),var(--bg);color:var(--ink);font:14px/1.5 var(--mono);overflow-x:clip;padding-block:18px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:14px}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+h2{font-size:15px;margin:0 0 10px;font-weight:700;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{color:var(--faint);font-weight:400;font-size:12.5px}
+.top{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.top>div:first-child{flex:1 1 380px}
+.top p{margin:6px 0 0;color:var(--dim);font-size:13px;max-width:62ch}
+.ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.credits{border:1px solid var(--line2);border-radius:12px;padding:7px 12px;line-height:1.25}
+.credits b{font-size:20px;color:var(--gold)}
+.credits span{display:block;font-size:11.5px;color:var(--faint)}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);padding:9px 14px;min-height:40px}
+button:hover{border-color:var(--dim)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.hunt{background:var(--red);border-color:var(--red);color:#12040a;font-weight:800;letter-spacing:.5px;padding:10px 18px}
+.hunt.on{background:transparent;color:var(--red)}
+.tog{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:13px;cursor:pointer;user-select:none}
+.tog input{width:18px;height:18px;accent-color:var(--red)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.note{border:1px solid rgba(255,210,87,.35);background:rgba(255,210,87,.07);color:var(--ink);border-radius:12px;padding:11px 14px;font-size:13px;line-height:1.55}
+.note.err{border-color:rgba(255,92,106,.45);background:rgba(255,92,106,.08)}
+.note a{color:var(--gold)}
+.slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.slot{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px;display:grid;gap:6px;align-content:start;min-height:150px}
+.slot .t{font-size:20px;font-weight:800;white-space:nowrap}
+.slot .d{font-size:11.5px;color:var(--faint)}
+.slot .thumb{aspect-ratio:9/12;border-radius:8px;background:#000 center/cover no-repeat;border:1px solid var(--line)}
+.slot .who{font-size:12px;font-weight:700}
+.slot .ttl{font-size:12px;color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.slot.open{border-style:dashed;color:var(--faint);place-content:center;text-align:center}
+.slot.full{border-color:rgba(255,210,87,.45)}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px}
+.fig{position:relative;height:230px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:11px var(--mono);fill:var(--dim);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+select,input[type=text],input[type=number]{font:inherit;font-size:16px;background:var(--panel2);color:var(--ink);border:1px solid var(--line2);border-radius:9px;padding:7px 9px;max-width:100%}
+.log{height:230px;overflow:auto;font-size:12.5px;line-height:1.55;display:flex;flex-direction:column-reverse}
+.log div{padding:3px 0;border-bottom:1px solid var(--line);color:var(--dim)}
+.log div b{color:var(--faint);font-weight:400;margin-right:6px}
+.log .ok{color:var(--green)}.log .err{color:var(--red)}.log .hi{color:var(--gold)}
+.streams{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);border-radius:20px;padding:5px 11px;font-size:12.5px;cursor:pointer}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.chip.off{opacity:.45;text-decoration:line-through}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{border:1px solid var(--line);background:var(--panel2);border-radius:14px;overflow:hidden;display:grid;grid-template-rows:auto 1fr}
+.card video,.card .ph{width:100%;aspect-ratio:9/14;background:#000;display:block;object-fit:cover}
+.card .ph{display:grid;place-content:center;color:var(--faint);font-size:12px;text-align:center;padding:10px}
+.card .body{padding:11px 12px;display:grid;gap:7px;align-content:start}
+.card .ttl{font-weight:700;font-size:13.5px;line-height:1.35}
+.meta{font-size:12px;color:var(--dim)}
+.meta b{color:var(--ink);font-weight:600}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;letter-spacing:.4px}
+.tag.q{background:rgba(255,210,87,.14);color:var(--gold)}.tag.p{background:rgba(55,232,163,.13);color:var(--green)}.tag.m{background:rgba(255,92,106,.14);color:var(--red)}
+.cap{font-size:12.5px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:120px;overflow:auto}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts button,.acts a{font-size:12px;padding:6px 10px;min-height:34px;border-radius:8px}
+.acts a{border:1px solid var(--line2);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.warn{color:var(--red);font-size:12px}
+.empty{color:var(--faint);font-size:13px;padding:18px;text-align:center;border:1px dashed var(--line2);border-radius:12px}
+details summary{cursor:pointer;color:var(--dim);font-size:13px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.set label{display:grid;gap:4px;font-size:12px;color:var(--dim)}
+.srow{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.2fr) auto;gap:8px;align-items:center;margin-top:8px}
+.srow label{font-size:12px;color:var(--dim);display:flex;gap:6px;align-items:center;white-space:nowrap}
+@media(max-width:900px){.slots{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.srow{grid-template-columns:minmax(0,1fr)}.hunt{flex:1}}
+@media(prefers-reduced-motion:no-preference){.hunt.on{animation:pulse 1.4s ease-in-out infinite}}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,92,106,.18)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Clip hunter</h1>
+      <p>Newest streams only. Finds where viewers reacted most, cuts it vertical, queues it for 7 am, 12 pm and 9 pm.</p>
+    </div>
+    <div class="ctrl">
+      <div class="credits" id="credits"><b>—</b><span>vidIQ credits</span></div>
+      <label class="tog" title="Keep checking the streamers while this page is open, and stop once the queue is full"><input type="checkbox" id="watch"> Keep watching</label>
+      <button class="hunt" id="huntBtn">HUNT FOR CLIPS</button>
+    </div>
+  </div>
+
+  <div id="banner"></div>
+
+  <section class="panel">
+    <h2>Next posts <small id="queueSum"></small></h2>
+    <div class="slots" id="slots"></div>
+  </section>
+
+  <div class="two">
+    <section class="panel">
+      <h2>Chat spikes <small>timestamps viewers posted, across the stream</small></h2>
+      <div class="ctrl" style="margin-bottom:8px"><select id="srcSel" aria-label="Stream"></select></div>
+      <div class="fig" id="fig"><svg id="svg"></svg></div>
+    </section>
+    <section class="panel">
+      <h2>Hunt log</h2>
+      <div class="streams" id="streams"></div>
+      <div class="log" id="log"></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Clip storage <small id="libSum"></small></h2>
+    <div class="lib" id="lib"></div>
+  </section>
+
+  <section class="panel">
+    <details>
+      <summary>Hunt settings</summary>
+      <div id="srows"></div>
+      <div class="set">
+        <label>Clips to keep queued<input type="number" id="sTarget" min="1" max="30"></label>
+        <label>Clips per stream<input type="number" id="sPer" min="1" max="5"></label>
+        <label>Min. viewers timestamping a moment<input type="number" id="sMin" min="1" max="50"></label>
+        <label>Only streams from the last … days<input type="number" id="sDays" min="1" max="14"></label>
+        <label>Check every (watch mode)<select id="sEvery"><option value="30">30 min</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="240">4 hours</option></select></label>
+        <label>Caption style<select id="sStyle"></select></label>
+      </div>
+    </details>
+  </section>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = u => typeof u === 'string' && /^https:\/\//.test(u) ? u : '';
+const SERVER = 'vidIQ';
+const CLAUDE_COPY = 'https://claude.ai/artifact/6vgADC9hXgC8DXhhLZtwW5';   // link to the copy hosted in Claude, where hunting runs
+const SLOT_HOURS = [7, 12, 21];
+const STYLES = ['Hype Mode', 'Loud & Clear', 'Snap Reaction', 'Pop Blast', 'Headline Heat', 'Creator Cut', 'Urban Voice', 'Comic Charge', 'none'];
+const DEF = {
+  target: 6, per: 2, min: 3, days: 4, every: 60, style: 'Hype Mode',
+  streamers: [
+    { id: 'speed', name: 'IShowSpeed', c: '#ff5c6a', channel: '@IShowSpeed', query: 'IShowSpeed stream', live: true, on: true },
+    { id: 'clav', name: 'Clavicular', c: '#34c8ff', channel: '', query: 'Clavicular stream', live: false, on: true },
+    { id: 'kai', name: 'Kai Cenat', c: '#ffd257', channel: '', query: 'Kai Cenat stream', live: false, on: true },
+  ],
+};
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const S = Object.assign({}, DEF, ls.get('clips.settings', {}));
+if (!Array.isArray(S.streamers) || !S.streamers.length) S.streamers = DEF.streamers;
+const saveS = () => ls.set('clips.settings', S);
+
+/* ---------- time + format ---------- */
+const fmtT = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+const fmtSlot = iso => { const d = new Date(iso); return { t: d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), d: d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) }; };
+function parseDur(v) {
+  if (v == null) return null;
+  if (typeof v === 'number') return v > 0 ? v : null;
+  const s = String(v), iso = s.match(/^P(?:T)?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
+  if (iso) return (+iso[1] || 0) * 3600 + (+iso[2] || 0) * 60 + (+iso[3] || 0) || null;
+  if (/^\d+(:\d{1,2}){1,2}$/.test(s)) return s.split(':').reduce((a, x) => a * 60 + +x, 0);
+  return +s > 0 ? +s : null;
+}
+function slotsFrom(from, n) {
+  const out = [], d = new Date(from); d.setHours(0, 0, 0, 0);
+  while (out.length < n) {
+    for (const h of SLOT_HOURS) { const t = new Date(d); t.setHours(h); if (t > from && out.length < n) out.push(t.toISOString()); }
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
+}
+
+/* ---------- storage: the artifact database in Claude, this browser otherwise ---------- */
+let clips = [], sources = [];
+const store = {
+  db: null,
+  local() { clips = ls.get('clips.lib', []); sources = ls.get('clips.src', []); render(); },
+  save() { ls.set('clips.lib', clips); ls.set('clips.src', sources); },
+  attach(db) {
+    this.db = db;
+    const timer = setTimeout(() => banner('The clip library is taking long to load. It will appear once the connection answers.', 'err'), 10000);
+    db.collection('clips').onSnapshot(s => { clearTimeout(timer); clips = s.docs.map(d => Object.assign({ id: d.id }, d.data())); render(); }, e => { clearTimeout(timer); banner('Couldn\'t read the clip library (' + esc(e && e.code) + ').', 'err'); });
+    db.collection('sources').onSnapshot(s => { sources = s.docs.map(d => Object.assign({ id: d.id }, d.data())); renderSources(); }, () => {});
+  },
+  async put(coll, id, data) {
+    if (this.db) return this.db.doc(coll + '/' + id).set(data);
+    const arr = coll === 'clips' ? clips : sources, i = arr.findIndex(x => x.id === id);
+    const row = Object.assign({ id }, data); if (i >= 0) arr[i] = row; else arr.push(row);
+    this.save(); render();
+  },
+  async patch(coll, id, data) {
+    if (this.db) return this.db.doc(coll + '/' + id).update(data);
+    const arr = coll === 'clips' ? clips : sources, row = arr.find(x => x.id === id);
+    if (row) Object.assign(row, data); this.save(); render();
+  },
+  async del(coll, id) {
+    if (this.db) return this.db.doc(coll + '/' + id).delete();
+    if (coll === 'clips') clips = clips.filter(x => x.id !== id); else sources = sources.filter(x => x.id !== id);
+    this.save(); render();
+  },
+};
+
+/* ---------- vidIQ through the viewer's connector ---------- */
+let mcp = null, sample = null, hunting = false, balance = null;
+function errText(e) {
+  const c = e && e.code, m = String((e && e.message) || e || '');
+  if (/not enough credits/i.test(m)) return 'Out of vidIQ credits. Clipping costs 9 credits per minute cut, so add credits at app.vidiq.com/upgrade, then hunt again.';
+  if (c === 'needs_reauth') return 'vidIQ needs reconnecting: claude.ai Settings → Connectors → vidIQ.';
+  if (c === 'server_not_connected' || c === 'selection_required') return 'vidIQ isn\'t connected for you. Check claude.ai Settings → Connectors.';
+  if (c === 'not_in_manifest' || c === 'approval_required' || c === 'blocked_by_policy') return 'vidIQ isn\'t allowed for this page yet. Press Hunt again and choose Allow.';
+  if (c === 'server_unavailable' || c === 'upstream_error') return 'vidIQ didn\'t answer just now. Try again in a minute.';
+  return (c ? c + ': ' : '') + m.slice(0, 300);
+}
+async function vq(tool, input) {
+  if (!mcp) throw { code: 'no_mcp', message: 'vidIQ is only reachable in the Claude copy of this page.' };
+  const r = await mcp.callTool(SERVER, 'vidiq_' + tool, input || {}, { cache: false });
+  if (r && r.payload !== undefined) return r.payload;
+  const t = (r && r.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n');
+  try { return JSON.parse(t); } catch (e) { return t; }
+}
+function walk(o, fn, seen = new Set()) {
+  if (!o || typeof o !== 'object' || seen.has(o)) return;
+  seen.add(o); fn(o);
+  for (const v of Array.isArray(o) ? o : Object.values(o)) walk(v, fn, seen);
+}
+const findKey = (o, k) => { let hit; walk(o, x => { if (hit === undefined && x[k] != null) hit = x[k]; }); return hit; };
+function vidsOf(p) {
+  const out = [];
+  walk(p, o => {
+    const id = o.videoId || o.video_id || (o.id && typeof o.id === 'object' ? o.id.videoId : null) || (typeof o.id === 'string' && /^[\w-]{11}$/.test(o.id) ? o.id : null);
+    const sn = o.snippet || {}, title = o.title || sn.title;
+    if (id && typeof id === 'string' && title && !out.some(x => x.id === id))
+      out.push({ id, title: String(title), published: o.publishedAt || o.published_at || o.publishDate || o.publishedTime || sn.publishedAt || '',
+        dur: parseDur(o.duration ?? o.durationSeconds ?? o.lengthSeconds ?? (o.contentDetails || {}).duration), channel: o.channelTitle || o.channelName || sn.channelTitle || '' });
+  });
+  return out;
+}
+function commentsOf(p) {
+  const out = [], seen = new Set();
+  walk(p, o => {
+    const t = o.textOriginal || o.textDisplay || o.text || o.content || o.comment;
+    if (typeof t !== 'string' || t.length > 3000 || seen.has(t)) return;
+    seen.add(t);
+    out.push({ text: t.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"'), likes: +(o.likeCount ?? o.likes ?? o.like_count ?? 0) || 0 });
+  });
+  return out;
+}
+function clipsOf(p) {
+  const out = [];
+  walk(p, o => {
+    const u = safeUrl(o.clipUrl) || safeUrl(o.downloadUrl) || safeUrl(o.videoUrl) || safeUrl(o.url);
+    if (!u || out.some(x => x.url === u)) return;
+    if (!(o.clipUrl || /\.(mp4|mov)(\?|$)/i.test(u))) return;
+    out.push({ url: u, title: o.title || o.name || '', thumb: safeUrl(o.thumbnailUrl) || safeUrl(o.thumbnail) || '', dur: parseDur(o.duration ?? o.durationSeconds), score: o.viralityScore ?? o.score ?? null });
+  });
+  return out;
+}
+
+/* ---------- where chat spiked: viewers' timestamp comments, binned ---------- */
+const TS = /(?:^|[^\d:])((?:\d{1,2}:)?\d{1,2}:\d{2})(?![\d:])/g;
+function findSpikes(comments, dur) {
+  const BIN = 30, hits = [];
+  for (const c of comments) {
+    const ts = new Set([...c.text.matchAll(TS)].map(m => m[1].split(':').reduce((a, x) => a * 60 + +x, 0)));
+    const w = 1 + Math.log2(1 + c.likes);
+    for (const t of ts) if (!dur || t <= dur) hits.push({ t, w, text: c.text, likes: c.likes });
+  }
+  if (!hits.length) return { bin: BIN, bins: [], peaks: [], len: dur || 0 };
+  const len = dur || Math.max(...hits.map(h => h.t)) + 120, n = Math.ceil(len / BIN) + 1;
+  const raw = Array(n).fill(0); hits.forEach(h => { raw[Math.floor(h.t / BIN)] += h.w; });
+  const sm = raw.map((v, i) => v + 0.5 * (raw[i - 1] || 0) + 0.5 * (raw[i + 1] || 0));
+  const order = sm.map((v, i) => i).filter(i => sm[i] > 0).sort((a, b) => sm[b] - sm[a]), taken = [];
+  for (const i of order) { if (taken.every(j => Math.abs(i - j) >= 6)) taken.push(i); if (taken.length >= 8) break; }
+  const peaks = taken.map(i => {
+    const near = hits.filter(h => Math.abs(h.t - (i + 0.5) * BIN) <= 45);
+    const wsum = near.reduce((a, h) => a + h.w, 0);
+    return { t: Math.round(near.reduce((a, h) => a + h.t * h.w, 0) / wsum), score: +wsum.toFixed(1), mentions: near.length,
+      quotes: near.sort((a, b) => b.likes - a.likes).slice(0, 3).map(h => h.text.slice(0, 160)) };
+  });
+  return { bin: BIN, bins: sm.map(v => +v.toFixed(2)), peaks, len };
+}
+
+/* ---------- the hunt ---------- */
+const queued = () => clips.filter(c => c.status !== 'posted').length;
+const onStreamers = () => S.streamers.filter(s => s.on);
+const estimate = () => onStreamers().length * 10 + Math.min(S.target, onStreamers().length * S.per) * 18;
+function log(msg, cls) {
+  const d = document.createElement('div'); if (cls) d.className = cls;
+  const b = document.createElement('b'); b.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  d.append(b, document.createTextNode(msg)); $('#log').prepend(d);
+}
+async function refreshBalance() {
+  if (!mcp) return;
+  try { const p = await vq('balance'); balance = +(findKey(p, 'totalCredits') ?? NaN); } catch (e) { balance = null; }
+  renderCredits();
+}
+async function findStreams(st) {
+  const after = new Date(Date.now() - S.days * 864e5).toISOString().replace(/\.\d+Z$/, 'Z');
+  const input = { query: st.query || st.name + ' stream', type: ['video'], order: 'date', limit: 8, publishedAfter: after };
+  if (st.channel) input.channelId = st.channel;
+  if (st.live) input.eventType = 'completed'; else input.videoDuration = 'long';
+  const vids = vidsOf(await vq('youtube_search', input));
+  return vids.filter(v => !v.published || new Date(v.published) >= new Date(after)).sort((a, b) => String(b.published).localeCompare(String(a.published)));
+}
+async function caption(st, src, pk, clip) {
+  const base = { title: clip.title || `${st.name} at ${fmtT(pk.t)}: chat went crazy`, caption: `${st.name} ${clip.title || ''}`.trim(), hashtags: ['#' + st.name.replace(/\s+/g, ''), '#clips', '#fyp'], risk: '' };
+  if (!sample) return base;
+  try {
+    const r = await sample(`You write captions for short vertical clips cut from a livestream by a third-party clip page.
+Streamer: ${st.name}
+Stream title: ${src.title}
+Moment: around ${fmtT(pk.t)} of the stream; ${pk.mentions} viewers timestamped it.
+What viewers said about it: ${pk.quotes.map(q => '"' + q + '"').join(' | ')}
+Clip title from the clipper: ${clip.title || '(none)'}
+A strong clip opens on its hook and works with no setup: tension, a surprise, a payoff, a strong opinion or a laugh.
+Return only JSON: {"title": "hook title under 70 chars, no clickbait lies", "caption": "1-2 lines in the voice of a clip page", "hashtags": ["5 tags"], "risk": "anything that would mislead or hurt someone if posted out of context, else empty"}`, { cache: false });
+    const j = JSON.parse(String(r.text).match(/\{[\s\S]*\}/)[0]);
+    return { title: String(j.title || base.title).slice(0, 100), caption: String(j.caption || base.caption).slice(0, 400), hashtags: (Array.isArray(j.hashtags) ? j.hashtags : base.hashtags).map(String).slice(0, 8), risk: String(j.risk || '').slice(0, 300) };
+  } catch (e) { return base; }
+}
+function nextFreeSlot() {
+  const taken = new Set(clips.filter(c => c.status !== 'posted' && c.slot).map(c => c.slot));
+  return slotsFrom(new Date(Date.now() + 5 * 60e3), 90).find(s => !taken.has(s));
+}
+async function cut(st, src, pk) {
+  let start = Math.max(0, Math.round(pk.t - 40)), end = start + 90;
+  if (src.dur && end > src.dur) { end = src.dur; start = Math.max(0, end - 90); }
+  const job = findKey(await vq('generate_clips', {
+    videoUrl: 'https://www.youtube.com/watch?v=' + src.id, processingStartSeconds: start, processingEndSeconds: end,
+    clipCount: 1, clipDuration: 45, captionStyle: S.style,
+    prompt: `Viewers flagged ${fmtT(pk.t)} as the moment chat blew up. Cut the 15-60 second stretch that makes sense with no setup: open on the hook line, keep the reaction and the payoff, drop dead air. Viewers said: ${pk.quotes.join(' | ').slice(0, 900)}`,
+  }), 'mcpJobId');
+  if (!job) throw { message: 'vidIQ did not return a clip job.' };
+  const until = Date.now() + 20 * 60e3;
+  while (Date.now() < until) {
+    await new Promise(r => setTimeout(r, 10000));
+    const p = await vq('job_poll', { mcpJobId: job }), status = String(findKey(p, 'status') || '');
+    if (/completed/.test(status)) return { job, made: clipsOf(p.result || p) };
+    if (/failed|expired/.test(status)) throw { message: 'vidIQ could not cut this one (' + status + ', credits refunded).' };
+  }
+  throw { message: 'Clip job still running after 20 minutes: job ' + job };
+}
+async function hunt(auto) {
+  if (hunting) return;
+  if (!mcp) { banner(noMcpText(), 'err'); return; }
+  if (queued() >= S.target) { log(`Queue is full (${queued()} clips). ${auto ? 'Watching paused until clips post.' : 'Raise "Clips to keep queued" to hunt more.'}`, 'hi'); return; }
+  hunting = true; renderHuntBtn();
+  try {
+    await refreshBalance();
+    if (balance != null && !isNaN(balance) && balance < 28) { log(`Only ${balance} vidIQ credits left. One stream check plus one clip needs about 28.`, 'err'); banner(errText({ message: 'not enough credits' }), 'err'); return; }
+    for (const st of onStreamers()) {
+      if (queued() >= S.target) break;
+      log(`Checking ${st.name} for streams from the last ${S.days} days…`);
+      const vids = await findStreams(st), done = new Set(sources.filter(s => s.done).map(s => s.id));
+      const src = vids.find(v => !done.has(v.id));
+      if (!src) { log(vids.length ? `${st.name}: newest stream already hunted.` : `${st.name}: no new stream found.`); continue; }
+      log(`${st.name}: reading reactions on "${src.title.slice(0, 70)}"`);
+      const sp = findSpikes(commentsOf(await vq('video_comments', { videoId: src.id, order: 'relevance', maxResult: 100 })), src.dur);
+      const row = { streamer: st.id, title: src.title, url: 'https://www.youtube.com/watch?v=' + src.id, published: src.published, len: sp.len, bin: sp.bin, bins: sp.bins, peaks: sp.peaks, clipped: [], at: new Date().toISOString(), done: false };
+      await store.put('sources', src.id, row);
+      const good = sp.peaks.filter(p => p.mentions >= S.min).slice(0, S.per);
+      if (!good.length) { log(`${st.name}: no moment with ${S.min}+ viewer timestamps yet. Will look again later.`, 'hi'); continue; }
+      for (const pk of good) {
+        if (queued() >= S.target) break;
+        log(`${st.name}: cutting ${fmtT(pk.t)} (${pk.mentions} viewers flagged it)…`);
+        try {
+          const { job, made } = await cut(st, src, pk);
+          if (!made.length) { log('vidIQ finished but returned no clip file.', 'err'); continue; }
+          for (const c of made.slice(0, 1)) {
+            const cap = await caption(st, src, pk, c), id = src.id + '-' + pk.t;
+            await store.put('clips', id, { streamer: st.id, src: src.id, srcTitle: src.title, at: pk.t, mentions: pk.mentions, score: pk.score, quotes: pk.quotes,
+              url: c.url, thumb: c.thumb, dur: c.dur, job, title: cap.title, caption: cap.caption, hashtags: cap.hashtags, risk: cap.risk,
+              status: 'queued', slot: nextFreeSlot(), created: new Date().toISOString() });
+            row.clipped.push(pk.t);
+            log(`Stored: ${cap.title}`, 'ok');
+          }
+        } catch (e) { log(errText(e), 'err'); if (/credits/i.test(errText(e))) { banner(errText(e), 'err'); return; } }
+      }
+      await store.patch('sources', src.id, { clipped: row.clipped, done: true });
+    }
+    log(`Hunt finished. ${queued()} clips queued.`, 'ok');
+  } catch (e) { log(errText(e), 'err'); banner(errText(e), 'err'); }
+  finally { hunting = false; renderHuntBtn(); refreshBalance(); }
+}
+let watchTimer = null;
+function setWatch(on) {
+  ls.set('clips.watch', on); $('#watch').checked = on; clearInterval(watchTimer);
+  if (on && mcp) { log(`Watching: checking every ${S.every} min while this page is open.`, 'hi'); hunt(true); watchTimer = setInterval(() => hunt(true), S.every * 60e3); }
+}
+
+/* ---------- render ---------- */
+const stOf = id => S.streamers.find(s => s.id === id) || { name: id, c: '#8a8fa8' };
+function banner(html, cls) { $('#banner').innerHTML = html ? `<div class="note ${cls || ''}">${html}</div>` : ''; }
+const noMcpText = () => 'Hunting runs where vidIQ is connected: the Claude copy of this page' + (CLAUDE_COPY ? ` (<a href="${esc(CLAUDE_COPY)}" target="_blank" rel="noopener">open it</a>)` : '') + '. Clips saved there live in its storage.';
+function renderCredits() {
+  const el = $('#credits'), est = estimate();
+  el.innerHTML = balance == null || isNaN(balance) ? `<b>—</b><span>${mcp ? 'vidIQ credits' : 'vidIQ not reachable here'}</span>`
+    : `<b style="color:${balance >= est ? 'var(--gold)' : 'var(--red)'}">${balance}</b><span>credits · full hunt ≈ ${est}</span>`;
+}
+function renderHuntBtn() { const b = $('#huntBtn'); b.classList.toggle('on', hunting); b.textContent = hunting ? 'HUNTING…' : 'HUNT FOR CLIPS'; b.disabled = hunting; }
+function renderSlots() {
+  const now = new Date(), live = clips.filter(c => c.status !== 'posted');
+  const missed = live.filter(c => c.slot && new Date(c.slot) < now);
+  $('#slots').innerHTML = slotsFrom(now, 6).map(s => {
+    const c = live.find(x => x.slot === s), f = fmtSlot(s);
+    if (!c) return `<div class="slot open"><div class="t">${f.t}</div><div class="d">${f.d}</div><div class="d">open slot</div></div>`;
+    const st = stOf(c.streamer), th = safeUrl(c.thumb);
+    return `<div class="slot full"><div class="t">${f.t}</div><div class="d">${f.d}</div>${th ? `<div class="thumb" style="background-image:url('${esc(th)}')"></div>` : ''}<div class="who" style="color:${esc(st.c)}">${esc(st.name)}</div><div class="ttl">${esc(c.title)}</div></div>`;
+  }).join('');
+  $('#queueSum').innerHTML = `${live.length} queued · ${clips.length - live.length} posted` + (missed.length ? ` · <span style="color:var(--red)">${missed.length} past their slot</span> <button id="reslot" style="min-height:30px;padding:4px 10px;font-size:12px">Re-slot</button>` : '');
+  const rs = $('#reslot'); if (rs) rs.onclick = reslot;
+}
+async function reslot() {
+  const live = clips.filter(c => c.status !== 'posted').sort((a, b) => String(a.slot).localeCompare(String(b.slot)));
+  const free = slotsFrom(new Date(Date.now() + 5 * 60e3), live.length);
+  for (let i = 0; i < live.length; i++) if (live[i].slot !== free[i]) await store.patch('clips', live[i].id, { slot: free[i] });
+}
+function renderLib() {
+  const list = clips.slice().sort((a, b) => (a.status === 'posted') - (b.status === 'posted') || String(a.slot).localeCompare(String(b.slot)));
+  $('#libSum').textContent = clips.length ? `${clips.length} clip${clips.length === 1 ? '' : 's'} · saved ${$('#libSum').dataset.where || ''}` : '';
+  $('#lib').innerHTML = list.length ? list.map(c => {
+    const st = stOf(c.streamer), u = safeUrl(c.url), past = c.status !== 'posted' && c.slot && new Date(c.slot) < new Date(), f = c.slot ? fmtSlot(c.slot) : null;
+    const tag = c.status === 'posted' ? '<span class="tag p">POSTED</span>' : past ? '<span class="tag m">MISSED SLOT</span>' : `<span class="tag q">${f ? esc(f.d + ' · ' + f.t) : 'QUEUED'}</span>`;
+    const text = [c.caption, (c.hashtags || []).join(' ')].filter(Boolean).join('\n');
+    return `<article class="card" data-id="${esc(c.id)}">
+      ${u ? `<video controls preload="none" playsinline src="${esc(u)}"${safeUrl(c.thumb) ? ` poster="${esc(c.thumb)}"` : ''}></video>` : '<div class="ph">No playable file saved</div>'}
+      <div class="body">
+        <div>${tag}</div>
+        <div class="ttl">${esc(c.title)}</div>
+        <div class="meta"><b style="color:${esc(st.c)}">${esc(st.name)}</b> · ${esc(fmtT(c.at || 0))} in stream · ${esc(c.mentions || 0)} viewers flagged it</div>
+        ${c.risk ? `<div class="warn">Check first: ${esc(c.risk)}</div>` : ''}
+        ${text ? `<div class="cap">${esc(text)}</div>` : ''}
+        <div class="acts">
+          <button data-a="copy">Copy caption</button>
+          ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">Open file</a>` : ''}
+          <a href="https://www.youtube.com/watch?v=${esc(c.src)}&t=${esc(Math.max(0, (c.at || 0) - 20))}s" target="_blank" rel="noopener">Source</a>
+          ${c.status === 'posted' ? '<button data-a="unpost">Back to queue</button>' : '<button data-a="posted">Mark posted</button>'}
+          <button data-a="del">Remove</button>
+        </div>
+      </div></article>`;
+  }).join('') : `<div class="empty">No clips stored yet. ${mcp ? 'Press Hunt for clips and new ones land here, each on the next free 7 am, 12 pm or 9 pm slot.' : noMcpText()}</div>`;
+  $('#lib').querySelectorAll('video').forEach(v => v.addEventListener('error', () => refreshFile(v.closest('.card').dataset.id), { once: true }));
+}
+async function refreshFile(id) {   // signed clip links expire; re-polling a finished job signs a fresh one
+  const c = clips.find(x => x.id === id); if (!c || !c.job || !mcp) return;
+  try { const m = clipsOf(await vq('job_poll', { mcpJobId: c.job })); if (m[0] && m[0].url !== c.url) await store.patch('clips', id, { url: m[0].url, thumb: m[0].thumb || c.thumb }); } catch (e) {}
+}
+$('#lib').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const id = b.closest('.card').dataset.id, c = clips.find(x => x.id === id); if (!c) return;
+  const a = b.dataset.a;
+  if (a === 'copy') { try { await navigator.clipboard.writeText([c.title, c.caption, (c.hashtags || []).join(' ')].filter(Boolean).join('\n\n')); b.textContent = 'Copied'; } catch (err) { b.textContent = 'Copy blocked'; } return; }
+  if (a === 'posted') return store.patch('clips', id, { status: 'posted', posted: new Date().toISOString() });
+  if (a === 'unpost') return store.patch('clips', id, { status: 'queued', slot: nextFreeSlot() });
+  if (a === 'del') { if (b.dataset.sure) return store.del('clips', id); b.dataset.sure = 1; b.textContent = 'Confirm remove'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Remove'; } }, 4000); }
+});
+function renderSources() {
+  const sel = $('#srcSel'), cur = sel.value, list = sources.slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  sel.innerHTML = list.length ? list.map(s => `<option value="${esc(s.id)}">${esc(stOf(s.streamer).name)}: ${esc(String(s.title).slice(0, 60))}</option>`).join('') : '<option value="">No streams hunted yet</option>';
+  if (list.some(s => s.id === cur)) sel.value = cur;
+  draw();
+}
+function draw() {
+  const box = $('#fig'), svg = $('#svg'), W = box.clientWidth, H = box.clientHeight, s = sources.find(x => x.id === $('#srcSel').value);
+  if (!W) return;
+  if (!s || !s.bins || !s.bins.length) {
+    svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">${s ? 'Viewers left no timestamps on this stream yet' : 'Each hunted stream draws its reaction trace here'}</text>`; return;
+  }
+  const L = 8, R = 8, T = 26, B = 22, max = Math.max(...s.bins, 1), n = s.bins.length, x = i => L + i / (n - 1 || 1) * (W - L - R), y = v => H - B - v / max * (H - T - B);
+  const pts = s.bins.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const tickEvery = W < 520 ? 3600 : 1800, ticks = [];
+  for (let t = 0; t <= s.len; t += tickEvery) ticks.push(`<text x="${x(t / s.bin)}" y="${H - 6}" text-anchor="middle">${fmtT(t)}</text>`);
+  const peaks = (s.peaks || []).slice(0, W < 520 ? 3 : 5).map(p => {
+    const i = p.t / s.bin, cut = (s.clipped || []).includes(p.t), px = x(i), py = y(s.bins[Math.min(n - 1, Math.round(i))] || 0);
+    return `<circle cx="${px}" cy="${py}" r="${cut ? 6 : 4}" fill="${cut ? 'var(--gold)' : 'var(--cyan)'}"/><text x="${Math.min(W - 30, Math.max(30, px))}" y="${Math.max(14, py - 10)}" text-anchor="middle" style="fill:${cut ? 'var(--gold)' : 'var(--ink)'}">${fmtT(p.t)}${cut ? ' ✂' : ''}</text>`;
+  }).join('');
+  svg.innerHTML = `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34c8ff" stop-opacity=".55"/><stop offset="1" stop-color="#34c8ff" stop-opacity=".03"/></linearGradient></defs>
+    <line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--line2)"/>
+    <polygon points="${x(0)},${H - B} ${pts} ${x(n - 1)},${H - B}" fill="url(#g)"/><polyline points="${pts}" fill="none" stroke="#34c8ff" stroke-width="1.6"/>${ticks.join('')}${peaks}`;
+}
+const figObs = new ResizeObserver(draw); figObs.observe($('#fig'));
+$('#srcSel').onchange = draw;
+function renderStreamers() {
+  $('#streams').innerHTML = S.streamers.map(s => `<span class="chip ${s.on ? '' : 'off'}" data-id="${esc(s.id)}" style="--c:${esc(s.c)}" role="button" tabindex="0" title="Tap to ${s.on ? 'skip' : 'include'} ${esc(s.name)}"><i></i>${esc(s.name)}</span>`).join('');
+  $('#srows').innerHTML = S.streamers.map(s => `<div class="srow" data-id="${esc(s.id)}">
+    <input type="text" data-k="name" value="${esc(s.name)}" aria-label="Streamer name">
+    <input type="text" data-k="channel" value="${esc(s.channel)}" placeholder="YouTube @handle (optional)" aria-label="YouTube channel">
+    <input type="text" data-k="query" value="${esc(s.query)}" placeholder="Search words" aria-label="Search words">
+    <label><input type="checkbox" data-k="live" ${s.live ? 'checked' : ''}> live streams only</label></div>`).join('');
+}
+$('#streams').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; const s = S.streamers.find(x => x.id === c.dataset.id); s.on = !s.on; saveS(); renderStreamers(); renderCredits(); });
+$('#srows').addEventListener('change', e => { const r = e.target.closest('.srow'), k = e.target.dataset.k, s = r && S.streamers.find(x => x.id === r.dataset.id); if (!s || !k) return; s[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value.trim(); saveS(); renderStreamers(); });
+function bindSettings() {
+  $('#sStyle').innerHTML = STYLES.map(s => `<option>${esc(s)}</option>`).join('');
+  const map = { sTarget: 'target', sPer: 'per', sMin: 'min', sDays: 'days', sEvery: 'every', sStyle: 'style' };
+  for (const [el, k] of Object.entries(map)) {
+    $('#' + el).value = S[k];
+    $('#' + el).onchange = e => { const v = e.target.value; S[k] = k === 'style' ? v : Math.max(1, +v || DEF[k]); saveS(); renderCredits(); render(); if (k === 'every' && $('#watch').checked) setWatch(true); };
+  }
+}
+function render() { renderSlots(); renderLib(); renderSources(); renderCredits(); }
+
+/* ---------- boot ---------- */
+$('#huntBtn').onclick = () => hunt(false);
+$('#watch').onchange = e => setWatch(e.target.checked);
+bindSettings(); renderStreamers(); renderHuntBtn(); store.local();
+$('#libSum').dataset.where = 'in this browser';
+setInterval(renderSlots, 60e3);
+const use = n => (window.claude && window.claude.use ? Promise.resolve(window.claude.use(n)).catch(() => null) : Promise.resolve(null));
+use('db').then(db => { if (db) { $('#libSum').dataset.where = 'in Claude'; store.attach(db); } });
+use('sample').then(s => { sample = s; });
+use('mcp').then(m => {
+  mcp = m;
+  if (!m) { banner(noMcpText()); render(); return; }
+  banner(''); render(); refreshBalance();
+  if (ls.get('clips.watch', false)) setWatch(true);
+});
+if (!window.claude) banner(noMcpText());
+}
+</script>
+</body>
+</html>
