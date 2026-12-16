@@ -279,6 +279,27 @@
   ],
   "congress": [
     {
+      "name": "Suzan K. DelBene",
+      "office": "WA01",
+      "date": "2026-12-14",
+      "doc_id": "20037982",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20037982.pdf"
+    },
+    {
+      "name": "Jonathan Jackson",
+      "office": "IL01",
+      "date": "2026-12-14",
+      "doc_id": "20037936",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20037936.pdf"
+    },
+    {
+      "name": "Rudy C. Yakym",
+      "office": "IN02",
+      "date": "2026-12-14",
+      "doc_id": "20038041",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20038041.pdf"
+    },
+    {
       "name": "Nancy Pelosi",
       "office": "CA11",
       "date": "2026-12-11",
@@ -536,29 +557,8 @@
       "date": "2026-11-19",
       "doc_id": "20036844",
       "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20036844.pdf"
-    },
-    {
-      "name": "Steve Cohen",
-      "office": "TN09",
-      "date": "2026-11-18",
-      "doc_id": "20036849",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20036849.pdf"
-    },
-    {
-      "name": "Michael Rulli",
-      "office": "OH06",
-      "date": "2026-11-18",
-      "doc_id": "20036855",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20036855.pdf"
-    },
-    {
-      "name": "Terri A. Sewell",
-      "office": "AL07",
-      "date": "2026-11-18",
-      "doc_id": "20036864",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20036864.pdf"
     }
   ],
   "errors": [],
-  "updated_utc": "2026-12-15T04:20:28.671681+00:00"
+  "updated_utc": "2026-12-16T03:22:59.656153+00:00"
 }
