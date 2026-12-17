@@ -279,6 +279,27 @@
   ],
   "congress": [
     {
+      "name": "Gilbert Cisneros",
+      "office": "CA31",
+      "date": "2026-12-15",
+      "doc_id": "20038026",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20038026.pdf"
+    },
+    {
+      "name": "Josh Gottheimer",
+      "office": "NJ05",
+      "date": "2026-12-15",
+      "doc_id": "20037978",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20037978.pdf"
+    },
+    {
+      "name": "William R. Timmons",
+      "office": "SC04",
+      "date": "2026-12-15",
+      "doc_id": "20038054",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20038054.pdf"
+    },
+    {
       "name": "Suzan K. DelBene",
       "office": "WA01",
       "date": "2026-12-14",
@@ -536,29 +557,8 @@
       "date": "2026-11-23",
       "doc_id": "9116430",
       "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/9116430.pdf"
-    },
-    {
-      "name": "Ed Case",
-      "office": "HI01",
-      "date": "2026-11-21",
-      "doc_id": "20036891",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20036891.pdf"
-    },
-    {
-      "name": "Jennifer McClellan",
-      "office": "VA04",
-      "date": "2026-11-20",
-      "doc_id": "20036883",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20036883.pdf"
-    },
-    {
-      "name": "Thomas H. Kean",
-      "office": "NJ07",
-      "date": "2026-11-19",
-      "doc_id": "20036844",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20036844.pdf"
     }
   ],
   "errors": [],
-  "updated_utc": "2026-12-16T18:35:30.369957+00:00"
+  "updated_utc": "2026-12-17T14:47:59.190297+00:00"
 }
