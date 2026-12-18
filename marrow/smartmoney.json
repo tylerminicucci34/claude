@@ -279,6 +279,27 @@
   ],
   "congress": [
     {
+      "name": "Grace Meng",
+      "office": "NY06",
+      "date": "2026-12-16",
+      "doc_id": "20021826",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20021826.pdf"
+    },
+    {
+      "name": "Mark Messmer",
+      "office": "IN08",
+      "date": "2026-12-16",
+      "doc_id": "20037968",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20037968.pdf"
+    },
+    {
+      "name": "Scott H. Peters",
+      "office": "CA50",
+      "date": "2026-12-16",
+      "doc_id": "20038024",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20038024.pdf"
+    },
+    {
       "name": "Gilbert Cisneros",
       "office": "CA31",
       "date": "2026-12-15",
@@ -536,29 +557,8 @@
       "date": "2026-11-23",
       "doc_id": "9116427",
       "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/9116427.pdf"
-    },
-    {
-      "name": "Diana Harshbarger",
-      "office": "TN01",
-      "date": "2026-11-23",
-      "doc_id": "9116428",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/9116428.pdf"
-    },
-    {
-      "name": "Diana Harshbarger",
-      "office": "TN01",
-      "date": "2026-11-23",
-      "doc_id": "9116429",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/9116429.pdf"
-    },
-    {
-      "name": "Diana Harshbarger",
-      "office": "TN01",
-      "date": "2026-11-23",
-      "doc_id": "9116430",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/9116430.pdf"
     }
   ],
   "errors": [],
-  "updated_utc": "2026-12-17T14:47:59.190297+00:00"
+  "updated_utc": "2026-12-18T14:36:56.846230+00:00"
 }
