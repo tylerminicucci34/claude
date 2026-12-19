@@ -279,6 +279,20 @@
   ],
   "congress": [
     {
+      "name": "Steve Cohen",
+      "office": "TN09",
+      "date": "2026-12-17",
+      "doc_id": "20038013",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20038013.pdf"
+    },
+    {
+      "name": "Thomas H. Kean",
+      "office": "NJ07",
+      "date": "2026-12-17",
+      "doc_id": "20038047",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20038047.pdf"
+    },
+    {
       "name": "Grace Meng",
       "office": "NY06",
       "date": "2026-12-16",
@@ -543,22 +557,8 @@
       "date": "2026-11-24",
       "doc_id": "20036908",
       "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20036908.pdf"
-    },
-    {
-      "name": "Harriet Hageman",
-      "office": "WY00",
-      "date": "2026-11-23",
-      "doc_id": "20035776",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035776.pdf"
-    },
-    {
-      "name": "Diana Harshbarger",
-      "office": "TN01",
-      "date": "2026-11-23",
-      "doc_id": "9116427",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/9116427.pdf"
     }
   ],
   "errors": [],
-  "updated_utc": "2026-12-18T14:36:56.846230+00:00"
+  "updated_utc": "2026-12-19T13:45:38.268441+00:00"
 }
