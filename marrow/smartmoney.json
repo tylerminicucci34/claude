@@ -171,6 +171,12 @@
       "source": "SEC EDGAR Form 4 filings (CIK 0001494730)",
       "filings": [
         {
+          "date": "2026-12-21",
+          "accession": "0001104659-26-139807",
+          "url": "https://www.sec.gov/Archives/edgar/data/1494730/000110465926139807/",
+          "summary": "SPCX: gifted 10,000,000 sh @ $0.00"
+        },
+        {
           "date": "2026-06-17",
           "accession": "0001628280-26-044069",
           "url": "https://www.sec.gov/Archives/edgar/data/1494730/000162828026044069/",
@@ -193,12 +199,6 @@
           "accession": "0001104659-25-125703",
           "url": "https://www.sec.gov/Archives/edgar/data/1494730/000110465925125703/",
           "summary": "TSLA: gifted 210,699 sh @ $0.00"
-        },
-        {
-          "date": "2025-11-10",
-          "accession": "0001104659-25-109263",
-          "url": "https://www.sec.gov/Archives/edgar/data/1494730/000110465925109263/",
-          "summary": "TSLA: acquired 423,743,904 sh @ $334.09"
         }
       ]
     },
@@ -279,6 +279,20 @@
   ],
   "congress": [
     {
+      "name": "John James",
+      "office": "MI10",
+      "date": "2026-12-18",
+      "doc_id": "20036884",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20036884.pdf"
+    },
+    {
+      "name": "Dan Newhouse",
+      "office": "WA04",
+      "date": "2026-12-18",
+      "doc_id": "20038037",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20038037.pdf"
+    },
+    {
       "name": "Steve Cohen",
       "office": "TN09",
       "date": "2026-12-17",
@@ -291,6 +305,13 @@
       "date": "2026-12-17",
       "doc_id": "20038047",
       "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20038047.pdf"
+    },
+    {
+      "name": "David Kustoff",
+      "office": "TN08",
+      "date": "2026-12-16",
+      "doc_id": "9116452",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/9116452.pdf"
     },
     {
       "name": "Grace Meng",
@@ -342,11 +363,39 @@
       "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20037982.pdf"
     },
     {
+      "name": "Diana Harshbarger",
+      "office": "TN01",
+      "date": "2026-12-14",
+      "doc_id": "9116446",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/9116446.pdf"
+    },
+    {
+      "name": "Diana Harshbarger",
+      "office": "TN01",
+      "date": "2026-12-14",
+      "doc_id": "9116447",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/9116447.pdf"
+    },
+    {
+      "name": "Diana Harshbarger",
+      "office": "TN01",
+      "date": "2026-12-14",
+      "doc_id": "9116448",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/9116448.pdf"
+    },
+    {
       "name": "Jonathan Jackson",
       "office": "IL01",
       "date": "2026-12-14",
       "doc_id": "20037936",
       "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20037936.pdf"
+    },
+    {
+      "name": "Nicole Malliotakis",
+      "office": "NY11",
+      "date": "2026-12-14",
+      "doc_id": "9116449",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/9116449.pdf"
     },
     {
       "name": "Rudy C. Yakym",
@@ -508,57 +557,8 @@
       "date": "2026-12-02",
       "doc_id": "20035601",
       "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035601.pdf"
-    },
-    {
-      "name": "William R. Keating",
-      "office": "MA09",
-      "date": "2026-12-01",
-      "doc_id": "20035340",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035340.pdf"
-    },
-    {
-      "name": "Sam T. Liccardo",
-      "office": "CA16",
-      "date": "2026-11-30",
-      "doc_id": "9116426",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/9116426.pdf"
-    },
-    {
-      "name": "David J. Taylor",
-      "office": "OH02",
-      "date": "2026-11-29",
-      "doc_id": "20037919",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20037919.pdf"
-    },
-    {
-      "name": "Suzan K. DelBene",
-      "office": "WA01",
-      "date": "2026-11-27",
-      "doc_id": "20036857",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20036857.pdf"
-    },
-    {
-      "name": "Kevin Hern",
-      "office": "OK01",
-      "date": "2026-11-24",
-      "doc_id": "20036875",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20036875.pdf"
-    },
-    {
-      "name": "Daniel Meuser",
-      "office": "PA09",
-      "date": "2026-11-24",
-      "doc_id": "20036848",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20036848.pdf"
-    },
-    {
-      "name": "Robert For Onder",
-      "office": "MO03",
-      "date": "2026-11-24",
-      "doc_id": "20036908",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20036908.pdf"
     }
   ],
   "errors": [],
-  "updated_utc": "2026-12-21T17:28:09.964999+00:00"
+  "updated_utc": "2026-12-22T15:29:12.109148+00:00"
 }
