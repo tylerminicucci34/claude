@@ -279,6 +279,34 @@
   ],
   "congress": [
     {
+      "name": "Byron Donalds",
+      "office": "FL19",
+      "date": "2026-12-22",
+      "doc_id": "20037998",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20037998.pdf"
+    },
+    {
+      "name": "Kevin Hern",
+      "office": "OK01",
+      "date": "2026-12-22",
+      "doc_id": "20038076",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20038076.pdf"
+    },
+    {
+      "name": "Lucia Kay Ms McBath",
+      "office": "GA07",
+      "date": "2026-12-22",
+      "doc_id": "20035402",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035402.pdf"
+    },
+    {
+      "name": "Jared Moskowitz",
+      "office": "FL23",
+      "date": "2026-12-21",
+      "doc_id": "20037985",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20037985.pdf"
+    },
+    {
       "name": "John James",
       "office": "MI10",
       "date": "2026-12-18",
@@ -529,36 +557,8 @@
       "date": "2026-12-03",
       "doc_id": "9116421",
       "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/9116421.pdf"
-    },
-    {
-      "name": "Harold Dallas Rogers",
-      "office": "KY05",
-      "date": "2026-12-03",
-      "doc_id": "9116422",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/9116422.pdf"
-    },
-    {
-      "name": "Harold Dallas Rogers",
-      "office": "KY05",
-      "date": "2026-12-03",
-      "doc_id": "9116423",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/9116423.pdf"
-    },
-    {
-      "name": "Thomas Suozzi",
-      "office": "NY03",
-      "date": "2026-12-03",
-      "doc_id": "20037956",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20037956.pdf"
-    },
-    {
-      "name": "Debbie Dingell",
-      "office": "MI06",
-      "date": "2026-12-02",
-      "doc_id": "20035601",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035601.pdf"
     }
   ],
   "errors": [],
-  "updated_utc": "2026-12-22T15:29:12.109148+00:00"
+  "updated_utc": "2026-12-23T15:25:56.839928+00:00"
 }
