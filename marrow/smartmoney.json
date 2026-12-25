@@ -279,6 +279,13 @@
   ],
   "congress": [
     {
+      "name": "Dwight Evans",
+      "office": "PA03",
+      "date": "2026-12-23",
+      "doc_id": "20038106",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20038106.pdf"
+    },
+    {
       "name": "Byron Donalds",
       "office": "FL19",
       "date": "2026-12-22",
@@ -550,15 +557,8 @@
       "date": "2026-12-03",
       "doc_id": "20037954",
       "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20037954.pdf"
-    },
-    {
-      "name": "Harold Dallas Rogers",
-      "office": "KY05",
-      "date": "2026-12-03",
-      "doc_id": "9116421",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/9116421.pdf"
     }
   ],
   "errors": [],
-  "updated_utc": "2026-12-24T15:19:20.972510+00:00"
+  "updated_utc": "2026-12-25T15:24:20.708181+00:00"
 }
