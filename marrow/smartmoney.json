@@ -279,6 +279,20 @@
   ],
   "congress": [
     {
+      "name": "Suzan K. DelBene",
+      "office": "WA01",
+      "date": "2026-12-28",
+      "doc_id": "20038077",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20038077.pdf"
+    },
+    {
+      "name": "David J. Taylor",
+      "office": "OH02",
+      "date": "2026-12-28",
+      "doc_id": "20038113",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20038113.pdf"
+    },
+    {
       "name": "Dwight Evans",
       "office": "PA03",
       "date": "2026-12-23",
@@ -543,22 +557,8 @@
       "date": "2026-12-03",
       "doc_id": "20037952",
       "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20037952.pdf"
-    },
-    {
-      "name": "Sam T. Liccardo",
-      "office": "CA16",
-      "date": "2026-12-03",
-      "doc_id": "20037958",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20037958.pdf"
-    },
-    {
-      "name": "Max Miller",
-      "office": "OH07",
-      "date": "2026-12-03",
-      "doc_id": "20037954",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20037954.pdf"
     }
   ],
   "errors": [],
-  "updated_utc": "2026-12-29T16:08:44.085663+00:00"
+  "updated_utc": "2026-12-30T15:46:43.765960+00:00"
 }
