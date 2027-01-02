@@ -279,6 +279,13 @@
   ],
   "congress": [
     {
+      "name": "Cleo Fields",
+      "office": "LA06",
+      "date": "2026-12-31",
+      "doc_id": "20036842",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20036842.pdf"
+    },
+    {
       "name": "Mark Messmer",
       "office": "IN08",
       "date": "2026-12-30",
@@ -319,6 +326,13 @@
       "date": "2026-12-22",
       "doc_id": "20038076",
       "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20038076.pdf"
+    },
+    {
+      "name": "Lucia Kay Ms McBath",
+      "office": "GA06",
+      "date": "2026-12-22",
+      "doc_id": "9116458",
+      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/9116458.pdf"
     },
     {
       "name": "Lucia Kay Ms McBath",
@@ -543,22 +557,8 @@
       "date": "2026-12-04",
       "doc_id": "20035057",
       "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035057.pdf"
-    },
-    {
-      "name": "Tony Wied",
-      "office": "WI08",
-      "date": "2026-12-04",
-      "doc_id": "9116425",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/9116425.pdf"
-    },
-    {
-      "name": "Sheri Biggs",
-      "office": "SC03",
-      "date": "2026-12-03",
-      "doc_id": "20036879",
-      "url": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20036879.pdf"
     }
   ],
   "errors": [],
-  "updated_utc": "2027-01-01T16:17:06.869449+00:00"
+  "updated_utc": "2027-01-02T14:59:29.741457+00:00"
 }
